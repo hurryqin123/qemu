@@ -15,7 +15,7 @@ if not (h / 'active.json').is_file():
 s = json.loads((h / 'active.json').read_text())
 if s.get('stopped'):
     raise SystemExit('Ubuntu demo is stopped; start desktop.py first')
-print('Connecting to the eight-card Ubuntu demo. Type exit to disconnect.', flush=True)
+print(f'Connecting to Ubuntu ({s.get("platform", "p5")}, {s["cards"]} cards). Type exit to disconnect.', flush=True)
 os.execvp('ssh', ['ssh', '-tt', '-i', str(h / 'ssh_key'), '-p', str(s['ssh_port']),
     '-o', 'IdentitiesOnly=yes', '-o', 'StrictHostKeyChecking=accept-new',
     '-o', 'UserKnownHostsFile=' + str(h / 'known_hosts'),

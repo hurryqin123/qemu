@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "scope": "Internal P6 functional debugging; no QEMU upstream contribution",
+  "baseline_qemu_commit": "b896b64021771703f1fac7b79a20ab177649509b",
+  "baseline_tag": "p6-before-development",
+  "p6_tag": "p6-main-42ad3662-v1",
+  "simulator_commit": "42ad36622c316875d81fd10b6fdc2921beb72e35",
+  "smart_model_commit": "f8bfd8a2804e6160c23c59fb5bf50e5d93d2ccda",
+  "qemu_sha256": "1560dddd6aeb0bdc8b2d10204a4661322191aa1749b6f9d05e0e5ec54a932d52",
+  "spike_sha256": "14c01a8b683d270a7f6f790cd8960f86c8d14a0f76937a906f09cf7b6365bd65",
+  "passed": true,
+  "result_count": 21,
+  "functional_checks": 11167,
+  "static_checks": 223,
+  "files": {
+    "build-result.json": "75fb26169c07bfd50c117b9f9b56b7559e83910c55298bd29b02ce4ae5d3b60e",
+    "customer-static-v17.json": "f271144e2fde30da4e4ec8fb5c99e39cdb61eae06bb95a52744bdf6454fe8fdc",
+    "main-results.json": "9aaeda6300913b99e87b3742996d8bd55aa7eef4be4744cc73e370f0953b6c9f",
+    "p6-adapter.json": "38961fdebc50afc8013683b52849eb5a61f6550a3c3916bdab06185e7c7f50c9",
+    "p6-dispatch-adapter.json": "46cabf3632f0efe2b45bfccd61eb78a4c48b1189bde4c1f8ebeed9b3afa50dc3",
+    "p6-hardware-adapter.json": "08a376217bfb8cb332cbf5c419a0a62184c86f90ac86ca0e33912164432ca254",
+    "p6-legacy-completion-adapter.json": "26d2d37c3d3a15e9c995191c3b5978a391f68402ec9d36449503912fcd825d93",
+    "p6-mailbox-adapter.json": "c28b0ba633848cb100cb1ca81b64d92e83d228108714e487ea25deccd9020e33",
+    "p6-pcie-adapter.json": "9a418fbee5b45cdd9b5b2bfe621f9fea721edaf8f6b39ef0271e82af47e18bda",
+    "source.json": "e5d6fdaaf967c3026087840ec0e15eeab88d29ce53772a84116c5dce5fd6190f",
+    "unit-main-v17.json": "aee9451ca9d9f9dba57181ef6e6dda0d7365eadaab3839eccdb8297c1a994356"
+  }
+}

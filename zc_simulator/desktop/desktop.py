@@ -40,13 +40,32 @@ def readiness_command(state):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--platform', choices=('p5', 'p6'), default='p5')
+    ap.add_argument('--dies', type=int, choices=(4, 8))
+    ap.add_argument('--pcie-gen', type=int, choices=(4, 5), default=4)
+    ap.add_argument('--cfg', type=Path)
+    ap.add_argument('--mcu-bin', type=Path)
+    ap.add_argument('--npu-bin', type=Path)
+    ap.add_argument('--state', type=Path, default=STATE)
     ap.add_argument('--cards', type=int, choices=(1, 2, 8), default=8)
     ap.add_argument('--ssh-port', type=int, default=2222)
     ap.add_argument('--rdp-port', type=int, default=13389)
     ap.add_argument('--bind', default='127.0.0.1',
                     help='Address for SSH/RDP forwards; use the container bridge IP for a host SSH tunnel')
     ap.add_argument('--memory', default='4G')
+    ap.add_argument('--access-trace', action='store_true',
+                    help='Log P6 BAR/DMA/proxy transactions to qemu.log (default: off)')
     args = ap.parse_args()
+    if args.platform == 'p6':
+        sys.path.insert(0, str(REPO / 'zc_simulator/p6'))
+        from customer_desktop import desktop_main
+        return desktop_main(ap, args)
+    if args.access_trace:
+        ap.error('--access-trace requires --platform p6; P5 uses p2-trace=on')
+    if args.dies is not None or args.cfg or args.mcu_bin or args.npu_bin or args.pcie_gen != 4:
+        ap.error('multi-die/image options require --platform p6')
+    if args.state.resolve() != STATE:
+        ap.error('P5 desktop state is selected through ZC_DESKTOP_STATE')
     HERE.mkdir(parents=True, exist_ok=True)
     # Avoid two VMs opening the same persistent disk or forwarding ports.
     with (HERE / 'desktop.lock').open('a') as lock:

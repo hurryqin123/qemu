@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "tests_run": 13,
+  "failures": {},
+  "checks": {
+    "test_boot_config.BootTest.test_bad_configs_and_reserved_or_missing_memory": true,
+    "test_boot_config.BootTest.test_load_and_export_with_original_output_order": true,
+    "test_boot_config.BootTest.test_overlapping_images_rejected_before_write": true,
+    "test_build_source.SourceRevisionTest.test_main_archive_ignores_checkout_and_pins_submodule": true,
+    "test_config.ConfigTest.test_profiles_and_address_encoding": true,
+    "test_config.ConfigTest.test_qemu_rejects_invalid_configuration": true,
+    "test_config.ConfigTest.test_reject_contradictory_or_legacy_fields": true,
+    "test_layout.LayoutTest.test_all_routes_preserve_each_byte_and_select_correct_die": true,
+    "test_layout.LayoutTest.test_independent_card_ep_windows_and_entry_budget": true,
+    "test_layout.LayoutTest.test_invalid_plans_rejected_before_launch": true,
+    "test_memory_export.ExportTest.test_rejects_bad_packet_count_alias_size_and_truncation_without_leaks": true,
+    "test_memory_export.ExportTest.test_rejects_unsealed_and_readonly_fds": true,
+    "test_memory_export.ExportTest.test_transfers_live_shared_backing_and_closes_copies": true
+  }
+}

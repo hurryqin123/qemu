@@ -1,0 +1,25 @@
+{
+  "scope": "local-P6-hardware-register-transport",
+  "base_source": {
+    "source": "/data/simulator/seal/sim_bak/simulator",
+    "commit": "42ad36622c316875d81fd10b6fdc2921beb72e35",
+    "archive_sha256": "c9723833639e43544f0275be3aaa3aa57f1ea8c33baa2731cb672fecf83ed29d"
+  },
+  "baseline_sha256": {
+    "riscv/devices.h": "e789fd55f27bda83ec18710695e6512ef2c95a04afa11c9c38a69c3978c95484",
+    "riscv/mbox.cc": "25cc6ea13f93d6d6732f8b796d69a6c8b518bc510f5d56023a016869982fe07f",
+    "riscv/mmu.cc": "e0edefe458a696df453d8dae6d32c726b3c944d511641f6b9d32a88b60448278",
+    "riscv/sim.cc": "8e83ffdae4b5acbdcc18b265ed2a40e82562d68acd00a950c233679b7997b885",
+    "riscv/spike_mailbox_mmio.h": "e0067f6b35661bba91768239a142544fbf66df7afd941cb2b64ffa749f33d524"
+  },
+  "installed_sha256": {
+    "riscv/devices.h": "6f85794fc06d39f69aaca5cdcd43f3ec3bf5dc9ea2e5456bb556b1a5382948f0",
+    "riscv/mbox.cc": "7d0eaaa3eb3e7d54fa055d1562102bf0055983ef94d1621f93b172795d17e8eb",
+    "riscv/mmu.cc": "7f38954050b96c446dca03956b2b589201cc14505e1c733488b27009ab125115",
+    "riscv/sim.cc": "fdc1483899896d114d5a6ea3049017a094d186b4201b21067f0932b80cf694de",
+    "riscv/spike_mailbox_mmio.h": "fa555e157ad3fdc804304497021591559b5c48e21650402cb405a514b854ec88",
+    "riscv/spike_hardware_proxy.h": "1325b60be4882de27f54d82283e747f61a8d2e40054d11c5ffb8c7efee9fca04",
+    "riscv/zc-p6-peripheral.h": "7376f429ea374517fe6c1a327d82e00b032d9becc917e2ab2410c77db0c0b6ae"
+  },
+  "installer_sha256": "e54b8694653246401538f5a823b27195ae0264c0effe7b6229f0b6073a029682"
+}

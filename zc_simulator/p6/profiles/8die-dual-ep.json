@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "profile": "p6-8die-dual-ep",
+  "card_id": 0,
+  "chip_num": 2,
+  "die_num": 4,
+  "ep_count": 2,
+  "ep_width": 8,
+  "pcie_gen": 4,
+  "chipid_bw": 2,
+  "dieid_bw": 2,
+  "hartid_bw": 5,
+  "global_enabled": true
+}

@@ -1,0 +1,24 @@
+{
+  "simulator": {
+    "source": "/data/simulator/seal/sim_bak/simulator",
+    "commit": "42ad36622c316875d81fd10b6fdc2921beb72e35",
+    "archive_sha256": "c9723833639e43544f0275be3aaa3aa57f1ea8c33baa2731cb672fecf83ed29d"
+  },
+  "smart_model": {
+    "source": "/data/simulator/seal/sim_bak/simulator/riscv-isa-sim/smart_model",
+    "commit": "f8bfd8a2804e6160c23c59fb5bf50e5d93d2ccda",
+    "archive_sha256": "066b54e2f813eb63cf151f8cbebf597b9a0f279bcffcaf2e532aa3893af7d39d"
+  },
+  "requested_revision": "42ad36622c316875d81fd10b6fdc2921beb72e35",
+  "configure": [
+    "/data/simulator/qemu/zc_simulator/p6/build/main-42ad3662/source/riscv-isa-sim/configure",
+    "--prefix=/data/simulator/qemu/zc_simulator/p6/build/main-42ad3662/install"
+  ],
+  "build": [
+    "make",
+    "-j16",
+    "spike"
+  ],
+  "snapshot_only": false,
+  "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0\nCopyright (C) 2021 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n"
+}

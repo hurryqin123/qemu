@@ -1,0 +1,12 @@
+{
+  "scope": "local-P6-shared-DDR-only",
+  "base_source": {
+    "source": "/data/simulator/seal/sim_bak/simulator",
+    "commit": "42ad36622c316875d81fd10b6fdc2921beb72e35",
+    "archive_sha256": "c9723833639e43544f0275be3aaa3aa57f1ea8c33baa2731cb672fecf83ed29d"
+  },
+  "spike_cc_before": "deaaa9a08efffefdbc00c9891e7931809b1e6e23f3d2f4bc8d60cb3fcbe22f62",
+  "spike_cc_after": "244315b6284d3e56400e23243b9f8f6a61334d6db3a34770a09ba343f0ad0d84",
+  "header_sha256": "3eae156ee4b1185d9fb7f07d0238899c1b0c4230725c228b782cc539a6112c2f",
+  "installer_sha256": "7631e5b9f097956c84c9279c31e267631249e12ffe87ad33f621a8949eab8670"
+}

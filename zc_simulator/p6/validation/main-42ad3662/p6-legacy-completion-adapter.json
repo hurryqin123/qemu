@@ -1,0 +1,9 @@
+{
+  "scope": "local-P6-old-BIN-completion",
+  "installed_sha256": {
+    "riscv/mmu.cc": "e0edefe458a696df453d8dae6d32c726b3c944d511641f6b9d32a88b60448278",
+    "riscv/spike_legacy_completion.h": "64ce0cd268452de44cb1a37048763387ffe9fa72d5a50cbcfcb564fdea6d8277",
+    "riscv/processor.cc": "b8d825f96d52cd5989d0911921e591574dfde8418659fa4f629c65c2bb1e08c3"
+  },
+  "installer_sha256": "30b50b097bbbc0bdc99cfb6cb2c294c45250154c3fa9eb5e64056d0e71bee780"
+}

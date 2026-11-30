@@ -62,7 +62,11 @@ def main():
            '-o', 'UserKnownHostsFile=' + str(HERE / 'known_hosts'),
            '-o', 'ConnectTimeout=30', 't100@' + active.get('bind', '127.0.0.1')]
     if args.action == 'status':
-        cmd += ['uname -r; lspci -nn -d 16c3:abcd; '
+        if active.get('platform') == 'p6':
+            cmd += ['uname -r; lspci -nn -d 16c3:abce; '
+                    'ls -l /dev/p6_c*_e* 2>/dev/null; systemctl is-active xrdp']
+        else:
+            cmd += ['uname -r; lspci -nn -d 16c3:abcd; '
                 'ls -l /dev/test_dma_* 2>/dev/null; '
                 'systemctl is-active xrdp; '
                 'test -e /var/lib/t100-desktop-ready && echo T100_DESKTOP_READY; '

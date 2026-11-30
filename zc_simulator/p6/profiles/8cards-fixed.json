@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "cards": 8,
+  "dies": 8,
+  "pcie_gen": 4,
+  "bar_size": "0x800000000",
+  "bar_base": "0x1000000000",
+  "inbound_offset": "0x100000",
+  "window_size": "0x2000000",
+  "ddr_offset": "0x2000000",
+  "low_base": "0x10000000",
+  "low_stride": "0x40000000",
+  "chip0_ep": 0,
+  "chip1_ep": 1
+}

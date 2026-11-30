@@ -185,3 +185,4 @@ system_ss.add(when: 'CONFIG_AXIADO_CLK', if_true: files('axiado_clk.c'))
 # Internal experiment; no upstream ABI or hardware compatibility claim.
 system_ss.add(when: 'CONFIG_PCI', if_true: files('zc-pcie-sim.c'))
 system_ss.add(when: 'CONFIG_PCI', if_true: files('zc-pcie-p1.c'))
+system_ss.add(when: 'CONFIG_PCI', if_true: files('zc-pcie-p6.c'))

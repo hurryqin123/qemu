@@ -13,6 +13,7 @@ def main():
     ap.add_argument('--card', type=int, required=True)
     ap.add_argument('--mcu-bin', type=Path)
     ap.add_argument('--npu-bin', type=Path)
+    ap.add_argument('--die', type=int, help='P6 target die (default 0); P5 remains single die')
     ap.add_argument('--share', type=Path, default=Path('/mnt/hostshare'))
     ap.add_argument('--ipc-offset', type=lambda x: int(x, 0), help='IPC status offset within BAR4')
     ap.add_argument('--ipc-mask', type=lambda x: int(x, 0))
@@ -30,11 +31,17 @@ def main():
     if not (root / 'enabled.json').is_file():
         ap.error('desktop reload controller unavailable; restart with updated desktop.py/prepare.py')
     enabled = json.loads((root / 'enabled.json').read_text())
+    if args.die is not None and enabled.get('platform') != 'p6':
+        ap.error('--die requires a P6 desktop')
+    if enabled.get('platform') == 'p6' and not 0 <= (args.die or 0) < enabled['dies']:
+        ap.error('die out of range')
     if not 0 <= args.card < enabled['cards']:
         ap.error('card out of range')
     request = root / 'requests' / uuid.uuid4().hex
     request.mkdir(parents=True)
     spec = dict(card=args.card, timeout=args.timeout, generation=enabled['generation'])
+    if enabled.get('platform') == 'p6':
+        spec['die'] = args.die or 0
     for core in ('mcu', 'npu'):
         source = getattr(args, core + '_bin')
         if source:

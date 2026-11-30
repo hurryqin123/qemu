@@ -1,0 +1,13 @@
+{
+  "scope": "local-P6-opt-in-PCIe-SYS_PA-proxy",
+  "base_source": {
+    "source": "/data/simulator/seal/sim_bak/simulator",
+    "commit": "42ad36622c316875d81fd10b6fdc2921beb72e35",
+    "archive_sha256": "c9723833639e43544f0275be3aaa3aa57f1ea8c33baa2731cb672fecf83ed29d"
+  },
+  "installed_sha256": {
+    "spike_main/spike.cc": "5dcd17ad8fcf4b6aa6f3ea2f8e322cd33e2c9ce0ef77dafad90e3703ddf9379e",
+    "spike_main/spike_pcie_proxy.h": "b9207b736ce1836ba0569fc42ffb305a1d3fc4ce9a4347ebc2f1c92b5a3ca9ed"
+  },
+  "installer_sha256": "8c963733995a567f0bd1b931cf41334dbc77a94ecb0f4f15193d308d345bcb69"
+}

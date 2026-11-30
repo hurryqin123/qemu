@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import signal
 import subprocess
+import sys
 
 from common import REPO, save
 from linux_bundle import BundlePlatform, unpack_initramfs, validate_bundle
@@ -23,8 +24,16 @@ def main():
     ap.add_argument('--ssh-port', type=int, default=2222)
     ap.add_argument('--rdp-port', type=int, default=13389)
     ap.add_argument('--bind', default='127.0.0.1')
+    ap.add_argument('--access-trace', action='store_true',
+                    help='Log P6 BAR/DMA/proxy transactions to qemu.log (default: off)')
     args = ap.parse_args()
     plan = json.loads(args.backends.read_text())
+    if plan.get('platform') == 'p6':
+        sys.path.insert(0, str(REPO / 'zc_simulator/p6'))
+        from customer_launch import qemu_main
+        return qemu_main(ap, args, plan)
+    if args.access_trace:
+        ap.error('--access-trace requires a P6 backend plan; P5 uses p2-trace=on')
     cards = plan['cards']
     if len(cards) not in (1, 2, 8):
         ap.error('supported card counts: 1, 2, 8')

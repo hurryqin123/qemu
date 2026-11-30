@@ -16,10 +16,24 @@ def main():
     ap = parser(__doc__)
     ap.add_argument('--mode', choices=('standalone', 'backend'), default='standalone')
     ap.add_argument('--cards', type=int, choices=(1, 2, 8), default=1,
-                    help='One single-die model process per card/instance')
+                    help='One model process per card/instance (P5 single die; P6 selected topology)')
     ap.add_argument('-d', '--debug', action='store_true',
                     help='Spike debugger: current terminal in standalone; cli/debug.py in backend')
+    ap.add_argument('--platform', choices=('p5', 'p6'), default='p5')
+    ap.add_argument('--dies', type=int, choices=(4, 8), help='P6 dies per card')
+    ap.add_argument('--pcie-gen', type=int, choices=(4, 5), default=4)
+    ap.add_argument('--cfg', type=Path, help='P6 BIN/entry/DDR configuration')
+    ap.add_argument('--die', type=int, default=0, help='P6 target die for BIN arguments')
+    ap.add_argument('--spike', type=Path, help='P6 isolated model binary')
+    ap.add_argument('--system-config', type=Path, help='P6 model system configuration')
+    ap.add_argument('--cc', type=Path, default=Path('/data/nuclei/gcc/bin/riscv64-unknown-elf-gcc'))
     args = ap.parse_args()
+    if args.platform == 'p6':
+        sys.path.insert(0, str(REPO / 'zc_simulator/p6'))
+        from customer_launch import spike_main
+        return spike_main(ap, args)
+    if args.dies is not None or args.cfg or args.die or args.spike or args.system_config or args.pcie_gen != 4:
+        ap.error('multi-die/model/config options require --platform p6')
     if args.debug and args.mode == 'standalone' and args.cards != 1:
         ap.error('standalone -d requires --cards 1')
     if args.mode == 'backend' and args.cores == 'npu':
