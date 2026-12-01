@@ -23,8 +23,8 @@ def digest(path):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--validation-index', type=Path, default=HERE / 'evidence/main-results.json')
-    ap.add_argument('--output', type=Path, default=HERE / 'evidence/customer-static-v17.json')
+    ap.add_argument('--validation-index', type=Path, default=HERE / 'evidence/liard-results.json')
+    ap.add_argument('--output', type=Path, default=HERE / 'evidence/customer-static-v18.json')
     args = ap.parse_args()
     report = dict(passed=False, checks={}, files={})
     checks = report['checks']
@@ -52,12 +52,12 @@ def main():
         report['original_simulator_main_commit'] = subprocess.check_output(
             ['git', '-C', str(original), 'rev-parse', 'main'], text=True).strip()
         report['isolated_simulator_pinned_commit'] = source_meta['simulator']['commit']
-        checks['isolated_simulator_matches_selected_main_revision'] = \
+        checks['isolated_simulator_matches_selected_revision'] = \
             source_meta['simulator']['commit'] == SIMULATOR_REVISION
         model_gitlink = subprocess.check_output(['git', '-C', str(original),
             'ls-tree', source_meta['simulator']['commit'], 'riscv-isa-sim/smart_model'],
             text=True).split()[2]
-        checks['smart_model_matches_selected_main_gitlink'] = \
+        checks['smart_model_matches_selected_gitlink'] = \
             source_meta['smart_model']['commit'] == model_gitlink
         checks['isolated_archive_matches_pinned_build'] = digest(BUILD / 'simulator.tar') == \
             source_meta['simulator']['archive_sha256']

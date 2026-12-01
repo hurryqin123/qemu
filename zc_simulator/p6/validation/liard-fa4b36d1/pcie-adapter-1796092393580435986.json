@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "checks": {
+    "initial_local_edit_preserved": true,
+    "fresh_install_matches_actual_build": true,
+    "reapply_is_reproducible": true,
+    "reapply_rejects_local_edit_without_mutation": true,
+    "dispatcher_dependency_edit_rejected": true,
+    "missing_shared_and_dispatch": true,
+    "missing_shared": true
+  },
+  "spike_sha256": "de9d3651dcb6d6732368e445b2cd0fec371f43021b35f864200ec9090a015a69"
+}

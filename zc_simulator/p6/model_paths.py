@@ -1,6 +1,6 @@
-"""Default P6 model built from the explicitly pinned simulator main revision."""
+"""Default P6 model built from a pinned liard_qemu_pcie revision."""
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SIMULATOR_REVISION = '42ad36622c316875d81fd10b6fdc2921beb72e35'
-BUILD = HERE / 'build/main-42ad3662'
+SIMULATOR_REVISION = 'fa4b36d1235b589d01e2cc08c090bb09c0b88a9c'
+BUILD = HERE / 'build/liard-fa4b36d1'

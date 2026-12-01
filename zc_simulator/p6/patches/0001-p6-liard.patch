@@ -1,0 +1,1222 @@
+From b151b492654e9a553482d03e68c32f45601a93d0 Mon Sep 17 00:00:00 2001
+From: hurryqin123 <129274957+hurryqin123@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 02:35:33 +0000
+Subject: [PATCH] P6: integrate multi-die QEMU adapters on liard baseline
+
+Keep native PCIe/shared-DDR/mailbox behavior when P6 is disabled.
+Add opt-in P6 shared memory, dispatch, PCIe and per-die IRQ hooks.
+
+Internal local integration; prepared with AI assistance.
+Not intended for submission to QEMU upstream.
+---
+ riscv-isa-sim/riscv/devices.h                 |  15 +-
+ riscv-isa-sim/riscv/mbox.cc                   | 127 +++++++++++++--
+ riscv-isa-sim/riscv/mmu.cc                    |  39 +++++
+ riscv-isa-sim/riscv/processor.cc              |  11 ++
+ riscv-isa-sim/riscv/sim.cc                    |   5 +
+ riscv-isa-sim/riscv/spike_hardware_proxy.h    |  47 ++++++
+ riscv-isa-sim/riscv/spike_legacy_completion.h |  24 +++
+ riscv-isa-sim/riscv/spike_mailbox_mmio.h      |  32 ++++
+ riscv-isa-sim/riscv/zc-p6-peripheral.h        |  73 +++++++++
+ riscv-isa-sim/smart/p6_dispatch_abi.h         |  29 ++++
+ riscv-isa-sim/smart/sm_dispatch.cc            |  22 ++-
+ riscv-isa-sim/smart/sm_dispatch.h             |   8 +
+ riscv-isa-sim/smart/spike_dispatch_v2.inc     | 149 ++++++++++++++++++
+ riscv-isa-sim/spike_main/spike.cc             |  23 ++-
+ riscv-isa-sim/spike_main/spike_pcie_proxy.h   |  85 ++++++++++
+ .../spike_main/spike_shared_memory.h          |  95 +++++++++++
+ 16 files changed, 761 insertions(+), 23 deletions(-)
+ create mode 100644 riscv-isa-sim/riscv/spike_hardware_proxy.h
+ create mode 100644 riscv-isa-sim/riscv/spike_legacy_completion.h
+ create mode 100644 riscv-isa-sim/riscv/spike_mailbox_mmio.h
+ create mode 100644 riscv-isa-sim/riscv/zc-p6-peripheral.h
+ create mode 100644 riscv-isa-sim/smart/p6_dispatch_abi.h
+ create mode 100644 riscv-isa-sim/smart/spike_dispatch_v2.inc
+ create mode 100644 riscv-isa-sim/spike_main/spike_pcie_proxy.h
+ create mode 100644 riscv-isa-sim/spike_main/spike_shared_memory.h
+
+diff --git a/riscv-isa-sim/riscv/devices.h b/riscv-isa-sim/riscv/devices.h
+index 507eebb92461948581b322f58f28bf75b03f3837..0287761f778eae7dfb6246a29a5d2fc1d82848d3 100644
+--- a/riscv-isa-sim/riscv/devices.h
++++ b/riscv-isa-sim/riscv/devices.h
+@@ -18,11 +18,18 @@ class simif_t;
+ class mailbox_t : public abstract_device_t {
+ public:
+   explicit mailbox_t(simif_t *sim);
++  bool load_die(unsigned chip, unsigned die, reg_t addr, size_t len,
++                uint8_t *bytes);
++  bool store_die(unsigned chip, unsigned die, reg_t addr, size_t len,
++                 const uint8_t *bytes);
+   ~mailbox_t() override;
+   void tick(reg_t cycles) override;
+   bool load(reg_t addr, size_t len, uint8_t *bytes) override;
+   bool store(reg_t addr, size_t len, const uint8_t *bytes) override;
+   reg_t size() override { return SM_MAILBOX_SIZE; }
++  void p6_native_tick(reg_t ticks);
++  uint32_t p6_seen[8]{};
++  uint32_t p6_irq_seen = 0;
+ 
+ private:
+   struct mailbox_bank_t {
+@@ -34,13 +41,17 @@ private:
+ 
+   simif_t *sim;
+   mailbox_bank_t banks[SM_MAILBOX_BANKS]{};
++  std::vector<mailbox_bank_t> p6_banks;
++  mailbox_bank_t *bankset(unsigned chip, unsigned die);
+   uint32_t *shared = nullptr;
+   uint32_t shared_epoch = 0;
+   uint32_t shared_sources[SM_MAILBOX_BANKS]{};
+   uint32_t *word(unsigned bank, unsigned offset);
+ 
+-  void trigger_channel(unsigned bank, unsigned channel);
+-  void update_channel_irq(unsigned bank, unsigned channel);
++  void trigger_channel(unsigned chip, unsigned die, unsigned bank,
++                       unsigned channel);
++  void update_channel_irq(unsigned chip, unsigned die, unsigned bank,
++                          unsigned channel);
+ };
+ 
+ class bus_t : public abstract_device_t {
+diff --git a/riscv-isa-sim/riscv/mbox.cc b/riscv-isa-sim/riscv/mbox.cc
+index 122100c55f2534fe738c839cbb0c285b94437f79..a2f961993b8ed4ef169c0030cecd04e756300696 100644
+--- a/riscv-isa-sim/riscv/mbox.cc
++++ b/riscv-isa-sim/riscv/mbox.cc
+@@ -1,6 +1,8 @@
+ #include "devices.h"
+ #include "processor.h"
+ #include "simif.h"
++#include "sm_dispatch.h"
++#include "zc-p6-peripheral.h"
+ 
+ #include <sys/mman.h>
+ #include <sys/stat.h>
+@@ -9,7 +11,13 @@
+ #include <climits>
+ #include <stdexcept>
+ 
++static uint8_t *p6_peripheral(simif_t *sim);
++
+ mailbox_t::mailbox_t(simif_t *sim) : sim(sim) {
++  if (p6_dispatch_v2_enabled)
++    p6_banks.resize(sim->get_cfg().chip_num * sim->get_cfg().die_num *
++                    SM_MAILBOX_BANKS);
++  if (p6_dispatch_v2_enabled) return;
+   const char *text = std::getenv("ZC_P1_MAILBOX_FD");
+   if (!text)
+     return;
+@@ -33,7 +41,8 @@ mailbox_t::~mailbox_t() {
+ uint32_t *mailbox_t::word(unsigned bank, unsigned offset) {
+   return shared + (bank * SM_MAILBOX_BANK_SIZE + offset) / 4;
+ }
+-void mailbox_t::tick(reg_t cycles) {
++void mailbox_t::p6_native_tick(reg_t cycles) {
++  const unsigned chip = 0, die = 0;
+   if (!shared || (cycles & 0xff))
+     return;
+   // Single model thread: exit only at a scheduling boundary, after old writes.
+@@ -58,11 +67,24 @@ void mailbox_t::tick(reg_t cycles) {
+     shared_sources[bank] = sources;
+     for (unsigned ch = 0; ch < SM_MAILBOX_MAX_CHANNELS; ++ch)
+       if (changed & (1u << ch))
+-        update_channel_irq(bank, ch);
++        update_channel_irq(chip, die, bank, ch);
+   }
+ }
+ 
+ bool mailbox_t::load(reg_t addr, size_t len, uint8_t *bytes) {
++  return load_die(0, 0, addr, len, bytes);
++}
++
++bool mailbox_t::load_die(unsigned chip, unsigned die, reg_t addr, size_t len,
++                         uint8_t *bytes) {
++  if (auto p = p6_peripheral(sim)) {
++    if (chip >= sim->get_cfg().chip_num || die >= sim->get_cfg().die_num) return false;
++    bool ok = p6p_mailbox(p, chip * 4 + die, SM_MAILBOX_BASE + addr, len,
++                          const_cast<uint8_t *>(bytes), false);
++    if (ok && false) tick(0);
++    return ok;
++  }
++
+   if (shared && (len != 4 || (addr & 3)))
+     return false;
+   // The mailbox device is registered only by the runtime path. Keep the
+@@ -96,7 +118,10 @@ bool mailbox_t::load(reg_t addr, size_t len, uint8_t *bytes) {
+     return true;
+   }
+ 
+-  const auto &regs = banks[bank];
++  auto *selected = bankset(chip, die);
++  if (!selected)
++    return false;
++  const auto &regs = selected[bank];
+ 
+   if (local_addr == SM_MAILBOX_STATUS) {
+     val = regs.intstatus;
+@@ -129,6 +154,19 @@ bool mailbox_t::load(reg_t addr, size_t len, uint8_t *bytes) {
+ }
+ 
+ bool mailbox_t::store(reg_t addr, size_t len, const uint8_t *bytes) {
++  return store_die(0, 0, addr, len, bytes);
++}
++
++bool mailbox_t::store_die(unsigned chip, unsigned die, reg_t addr, size_t len,
++                          const uint8_t *bytes) {
++  if (auto p = p6_peripheral(sim)) {
++    if (chip >= sim->get_cfg().chip_num || die >= sim->get_cfg().die_num) return false;
++    bool ok = p6p_mailbox(p, chip * 4 + die, SM_MAILBOX_BASE + addr, len,
++                          const_cast<uint8_t *>(bytes), true);
++    if (ok && true) tick(0);
++    return ok;
++  }
++
+   if (shared && (len != 4 || (addr & 3)))
+     return false;
+   if (!sim->get_cfg().runtime_func)
+@@ -167,18 +205,21 @@ bool mailbox_t::store(reg_t addr, size_t len, const uint8_t *bytes) {
+         return false;
+     }
+     for (unsigned ch = 0; ch < SM_MAILBOX_MAX_CHANNELS; ++ch)
+-      update_channel_irq(bank, ch);
++      update_channel_irq(chip, die, bank, ch);
+     return true;
+   }
+ 
+-  auto &regs = banks[bank];
++  auto *selected = bankset(chip, die);
++  if (!selected)
++    return false;
++  auto &regs = selected[bank];
+ 
+   if (local_addr == SM_MAILBOX_STATUS) {
+     const uint32_t cleared = regs.intstatus & val;
+     regs.intstatus &= ~val;
+     for (unsigned ch = 0; ch < SM_MAILBOX_MAX_CHANNELS; ++ch)
+       if (cleared & (1u << ch))
+-        update_channel_irq(bank, ch);
++        update_channel_irq(chip, die, bank, ch);
+     return true;
+   }
+ 
+@@ -187,7 +228,7 @@ bool mailbox_t::store(reg_t addr, size_t len, const uint8_t *bytes) {
+     regs.inten = val;
+     for (unsigned ch = 0; ch < SM_MAILBOX_MAX_CHANNELS; ++ch)
+       if (changed & (1u << ch))
+-        update_channel_irq(bank, ch);
++        update_channel_irq(chip, die, bank, ch);
+     return true;
+   }
+ 
+@@ -202,7 +243,7 @@ bool mailbox_t::store(reg_t addr, size_t len, const uint8_t *bytes) {
+     }
+     if (local_addr == SM_MAILBOX_TRIGGER(ch)) {
+       if (val != 0)
+-        trigger_channel(bank, ch);
++        trigger_channel(chip, die, bank, ch);
+       return true;
+     }
+   }
+@@ -210,15 +251,20 @@ bool mailbox_t::store(reg_t addr, size_t len, const uint8_t *bytes) {
+   return false;
+ }
+ 
+-void mailbox_t::trigger_channel(unsigned bank, unsigned channel) {
++void mailbox_t::trigger_channel(unsigned chip, unsigned die, unsigned bank,
++                                 unsigned channel) {
+   if (bank >= SM_MAILBOX_BANKS || channel >= SM_MAILBOX_MAX_CHANNELS)
+     return;
+ 
+-  banks[bank].intstatus |= (1u << channel);
+-  update_channel_irq(bank, channel);
++  auto *selected = bankset(chip, die);
++  if (!selected)
++    return;
++  selected[bank].intstatus |= (1u << channel);
++  update_channel_irq(chip, die, bank, channel);
+ }
+ 
+-void mailbox_t::update_channel_irq(unsigned bank, unsigned channel) {
++void mailbox_t::update_channel_irq(unsigned chip, unsigned die, unsigned bank,
++                                    unsigned channel) {
+   if (bank >= SM_MAILBOX_BANKS || channel >= SM_MAILBOX_MAX_CHANNELS)
+     return;
+ 
+@@ -229,20 +275,26 @@ void mailbox_t::update_channel_irq(unsigned bank, unsigned channel) {
+       bank < 2 ? sim->get_cfg().runtime_mcu_mailbox_irq_base : 19;
+   const unsigned irq = irq_base + (SM_MAILBOX_MAX_CHANNELS - 1 - channel);
+   const size_t target_hartid =
+-      sim->get_cfg().trans_hartid(0, 0, target_core_ids[bank]);
++      sim->get_cfg().trans_hartid(chip, die, target_core_ids[bank]);
+ 
+   const auto &harts = sim->get_harts();
+   auto it = harts.find(target_hartid);
+   if (it == harts.end())
+     return;
+ 
++  auto *selected = bankset(chip, die);
++  if (!selected) return;
+   const uint32_t pending =
+       shared ? __atomic_load_n(word(bank, SM_MAILBOX_STATUS), __ATOMIC_ACQUIRE)
+-             : banks[bank].intstatus;
++             : selected[bank].intstatus;
+   const uint32_t enabled =
+       shared ? __atomic_load_n(word(bank, SM_MAILBOX_INTEN), __ATOMIC_ACQUIRE)
+-             : banks[bank].inten;
+-  const bool asserted = (pending & enabled & (1u << channel)) != 0;
++             : selected[bank].inten;
++  bool asserted = (pending & enabled & (1u << channel)) != 0;
++  if (auto p = p6_peripheral(sim)) {
++    unsigned off = P6P_MAILBOX + (chip * 4 + die) * P6P_DIE_SIZE + bank * 0x68;
++    asserted = (p6p_get(p, off) & p6p_get(p, off + 4) & (1u << channel)) != 0;
++  }
+   if (shared) {
+     // Cache the actual IRQ view, including changes made by local register
+     // stores. Otherwise a Host W1C before the next tick could leave a stale
+@@ -254,3 +306,46 @@ void mailbox_t::update_channel_irq(unsigned bank, unsigned channel) {
+   }
+   it->second->eclic_set_pending(irq, asserted);
+ }
++
++
++mailbox_t::mailbox_bank_t *mailbox_t::bankset(unsigned chip, unsigned die) {
++  if (!p6_dispatch_v2_enabled)
++    return chip == 0 && die == 0 ? banks : nullptr;
++  if (chip >= sim->get_cfg().chip_num || die >= sim->get_cfg().die_num)
++    return nullptr;
++  return p6_banks.data() +
++         (chip * sim->get_cfg().die_num + die) * SM_MAILBOX_BANKS;
++}
++
++static uint8_t *p6_peripheral(simif_t *sim) {
++  if (!p6_dispatch_v2_enabled) return nullptr;
++  auto p = reinterpret_cast<uint8_t *>(sim->addr_to_mem(P6P_ADDRESS));
++  return p && p6p_get(p, 0) == P6P_MAGIC ? p : nullptr;
++}
++
++void mailbox_t::tick(reg_t cycles) {
++  if (!p6_dispatch_v2_enabled) { p6_native_tick(cycles); return; }
++  auto p = p6_peripheral(sim);
++  if (!p) return;
++  for (unsigned chip = 0; chip < sim->get_cfg().chip_num; ++chip)
++    for (unsigned die = 0; die < sim->get_cfg().die_num; ++die) {
++      unsigned index = chip * 4 + die;
++      uint32_t gen = p6p_get(p, 16 + index * 4);
++      if (gen == p6_seen[index]) continue;
++      p6_seen[index] = gen;
++      for (unsigned bank = 0; bank < SM_MAILBOX_BANKS; ++bank)
++        for (unsigned ch = 0; ch < SM_MAILBOX_MAX_CHANNELS; ++ch)
++          update_channel_irq(chip, die, bank, ch);
++    }
++  uint32_t gen = p6p_get(p, P6P_IRQ_SEQUENCE);
++  if (gen != p6_irq_seen) {
++    p6_irq_seen = gen;
++    for (unsigned chip = 0; chip < sim->get_cfg().chip_num; ++chip) {
++      unsigned eps = p6p_get(p, 8 + chip * 4);
++      bool level = ((eps & 1) && p6p_get(p, P6P_IRQ_LEVEL)) ||
++                   ((eps & 2) && p6p_get(p, P6P_IRQ_LEVEL + 4));
++      auto it = sim->get_harts().find(sim->get_cfg().trans_hartid(chip, 0, 1));
++      if (it != sim->get_harts().end()) it->second->eclic_set_pending(60, level);
++    }
++  }
++}
+diff --git a/riscv-isa-sim/riscv/mmu.cc b/riscv-isa-sim/riscv/mmu.cc
+index 7d6dbd56f00878454cb0350dd0fbeb46d2faf732..05cf2d00207a35af7a5cecfbbc40a399a25beb2c 100644
+--- a/riscv-isa-sim/riscv/mmu.cc
++++ b/riscv-isa-sim/riscv/mmu.cc
+@@ -4,8 +4,14 @@
+ #include "mmu.h"
+ #include "arith.h"
+ #include "simif.h"
++#include "smart.h"
++#include "sm_dispatch.h"
++#include "p6_dispatch_abi.h"
++#include "spike_legacy_completion.h"
+ #include "processor.h"
+ #include "decode_macros.h"
++#include "spike_mailbox_mmio.h"
++#include "spike_hardware_proxy.h"
+ 
+ mmu_t::mmu_t(simif_t *sim, endianness_t endianness, processor_t *proc,
+              reg_t cache_blocksz)
+@@ -151,6 +157,16 @@ bool mmu_t::mmio_fetch(reg_t paddr, size_t len, uint8_t *bytes) {
+ }
+ 
+ bool mmu_t::mmio_load(reg_t paddr, size_t len, uint8_t *bytes) {
++  if (p6_dispatch_v2_enabled && proc && p6_register_address(paddr)) {
++    if (!mmio_ok(paddr, LOAD)) return false;
++    return p6_register_access(proc, paddr, len, const_cast<uint8_t *>(bytes), false);
++  }
++  if (p6_dispatch_v2_enabled && proc && p6_mailbox_address(paddr)) {
++    if (!mmio_ok(paddr, LOAD))
++      return false;
++    return p6_mailbox_mmio(proc, paddr, len,
++                           const_cast<uint8_t *>(bytes), false);
++  }
+   if (proc && proc->get_cfg().runtime_func && proc->use_eclic_interrupts()) {
+     const bool mcu_eclic = proc->get_core_id() == SM_HARTID_MCU ||
+                            proc->get_core_id() == SM_HARTID_SOC_MCU0 ||
+@@ -165,6 +181,21 @@ bool mmu_t::mmio_load(reg_t paddr, size_t len, uint8_t *bytes) {
+ }
+ 
+ bool mmu_t::mmio_store(reg_t paddr, size_t len, const uint8_t *bytes) {
++  if (p6_dispatch_v2_enabled && proc && p6_register_address(paddr)) {
++    if (!mmio_ok(paddr, STORE)) return false;
++    return p6_register_access(proc, paddr, len, const_cast<uint8_t *>(bytes), true);
++  }
++  if (p6_dispatch_v2_enabled && paddr >= SM_DISPATCH_BASE + 0x10 &&
++      paddr < SM_DISPATCH_BASE + 0x10 + 256 * 4) {
++    if (!mmio_ok(paddr, STORE)) return false;
++    return p6_legacy_completion(proc, paddr, len, bytes);
++  }
++  if (p6_dispatch_v2_enabled && proc && p6_mailbox_address(paddr)) {
++    if (!mmio_ok(paddr, STORE))
++      return false;
++    return p6_mailbox_mmio(proc, paddr, len,
++                           const_cast<uint8_t *>(bytes), true);
++  }
+   if (proc && proc->get_cfg().runtime_func && proc->use_eclic_interrupts()) {
+     const bool mcu_eclic = proc->get_core_id() == SM_HARTID_MCU ||
+                            proc->get_core_id() == SM_HARTID_SOC_MCU0 ||
+@@ -175,6 +206,14 @@ bool mmu_t::mmio_store(reg_t paddr, size_t len, const uint8_t *bytes) {
+       return proc->eclic_mmio_store(paddr - eclic_base, len, bytes);
+   }
+ 
++  if (p6_dispatch_v2_enabled && proc && proc->sm_main &&
++      paddr >= SM_DISPATCH_BASE + P6D_BASE &&
++      paddr < SM_DISPATCH_BASE + P6D_END) {
++    if (!mmio_ok(paddr, STORE))
++      return false;
++    return proc->sm_main->Dispatch->p6_store(
++        proc, paddr - SM_DISPATCH_BASE, len, bytes);
++  }
+   return mmio(paddr, len, const_cast<uint8_t *>(bytes), STORE);
+ }
+ 
+diff --git a/riscv-isa-sim/riscv/processor.cc b/riscv-isa-sim/riscv/processor.cc
+index cdc34bade4c12a9ad01be3c7e5b4aa177038495c..d3d649dcbf561b88ebadaa413f010e2e2aa61091 100644
+--- a/riscv-isa-sim/riscv/processor.cc
++++ b/riscv-isa-sim/riscv/processor.cc
+@@ -13,6 +13,7 @@
+ #include "platform.h"
+ #include "simif.h"
+ #include "smart.h"
++#include "sm_dispatch.h"
+ #include "encoding.h"
+ #include "vector_unit.h"
+ #include <algorithm>
+@@ -394,6 +395,16 @@ reg_t processor_t::eclic_vector_address(reg_t irq) const {
+   const reg_t mtvt = state.mtvt ? state.mtvt->read() : 0;
+   const size_t slot_size = get_xlen() == 32 ? 4 : 8;
+   const reg_t slot_addr = mtvt + irq * slot_size;
++  if (p6_dispatch_v2_enabled) {
++    // Read through the issuing hart's address translation. A local DDR1
++    // vector table is backed by this hart's die, not a bus-level MMIO alias.
++    try {
++      return slot_size == 4 ? mmu->load<uint32_t>(slot_addr)
++                            : mmu->load<uint64_t>(slot_addr);
++    } catch (const trap_t &) {
++      return state.mtvec->read() & ~(reg_t)1;
++    }
++  }
+   uint8_t bytes[8] = {};
+   if (!mmu->mmio_load(slot_addr, slot_size, bytes))
+     return state.mtvec->read() & ~(reg_t)1;
+diff --git a/riscv-isa-sim/riscv/sim.cc b/riscv-isa-sim/riscv/sim.cc
+index 37cee2bda0d34b4470f1353ec1dc484823c9e8f9..62b730a25374d4505c1eefdf784208ae36a9cb28 100644
+--- a/riscv-isa-sim/riscv/sim.cc
++++ b/riscv-isa-sim/riscv/sim.cc
+@@ -9,6 +9,8 @@
+ #include "platform.h"
+ #include "remote_bitbang.h"
+ #include "smart.h"
++#include "sm_dispatch.h"
++#include "spike_hardware_proxy.h"
+ #include "socketif.h"
+ #include <cassert>
+ #include <climits>
+@@ -285,6 +287,8 @@ void sim_t::step(size_t n) {
+     mcu_need_halted = 0;
+   }
+   for (size_t i = 0; i < n; i++) {
++    if (p6_dispatch_v2_enabled && procs[0]->sm_main->Mailbox)
++      procs[0]->sm_main->Mailbox->tick(0);
+     int p_id = 0;
+     for (unsigned c_id = 0; c_id < get_cfg().chip_num; c_id++) {
+       for (unsigned d_id = 0; d_id < get_cfg().die_num; d_id++) {
+@@ -423,6 +427,7 @@ void sim_t::set_rom() {
+ }
+ 
+ char *sim_t::addr_to_mem(reg_t paddr) {
++  if (p6_dispatch_v2_enabled && p6_register_address(paddr)) return nullptr;
+   // Force controller proxy pages through MMIO even inside shared DDR0.
+   if (p2_pcie.handles(paddr))
+     return NULL;
+diff --git a/riscv-isa-sim/riscv/spike_hardware_proxy.h b/riscv-isa-sim/riscv/spike_hardware_proxy.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..ab88263bf0ef8bc9f51e2d896c52c4021b113947
+--- /dev/null
++++ b/riscv-isa-sim/riscv/spike_hardware_proxy.h
+@@ -0,0 +1,47 @@
++/* Internal transport only; guests program the existing DBI/HDMA registers. */
++#pragma once
++#include "simif.h"
++#include "zc-p6-peripheral.h"
++#include <chrono>
++#include <thread>
++
++static bool p6_register_address(reg_t address) {
++  if (address >> 44) return false;
++  const reg_t local = address & ((reg_t(1) << 39) - 1);
++  return (local >= 0x21300000 && local < 0x21304000) ||
++         (local >= 0x21380000 && local < 0x21381000);
++}
++
++static bool p6_register_access(processor_t *proc, reg_t address, size_t len,
++                               uint8_t *bytes, bool write) {
++  if (len != 4 || (address & 3)) return false;
++  auto sim = proc->get_simif();
++  auto shared = reinterpret_cast<uint8_t *>(sim->addr_to_mem(P6P_ADDRESS));
++  auto p = reinterpret_cast<uint8_t *>(sim->addr_to_mem(0x20324000));
++  if (!p || !shared || p6p_get(shared, 0) != P6P_MAGIC) return false;
++  unsigned chip = proc->get_chip_id(), die = proc->get_die_id();
++  if (address & (reg_t(1) << 39)) {
++    chip = (address >> 42) & 3;
++    die = (address >> 40) & 3;
++  } else if (address >> 39) return false;
++  if (chip >= sim->get_cfg().chip_num || die != 0) return false;
++  if (p6p_get(p, 4)) return false;
++  const uint64_t target = (reg_t(chip) << 42) | (reg_t(1) << 39) |
++                          (address & ((reg_t(1) << 39) - 1));
++  for (unsigned i = 0; i < 8; ++i) p[16 + i] = target >> (8 * i);
++  p6p_set(p, 24, len); p6p_set(p, 28, write);
++  if (write) memcpy(p + 64, bytes, len);
++  p6p_set(p, 4, 1);
++  auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
++  uint32_t state;
++  while ((state = p6p_get(p, 4)) == 1) {
++    if (std::chrono::steady_clock::now() >= deadline) {
++      fprintf(stderr, "P6 hardware register transport timeout\n");
++      _exit(87);
++    }
++    std::this_thread::sleep_for(std::chrono::microseconds(100));
++  }
++  if (!write && state == 2) memcpy(bytes, p + 64, len);
++  p6p_set(p, 4, 0);
++  return state == 2;
++}
+diff --git a/riscv-isa-sim/riscv/spike_legacy_completion.h b/riscv-isa-sim/riscv/spike_legacy_completion.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..11f1ea7cbd3cf7e237839f018b8542db95f70bf7
+--- /dev/null
++++ b/riscv-isa-sim/riscv/spike_legacy_completion.h
+@@ -0,0 +1,24 @@
++/* Internal P6 compatibility for the old runtime BIN completion stores. */
++#pragma once
++
++static bool p6_legacy_completion(processor_t *caller, reg_t address,
++                                 size_t length, const uint8_t *bytes) {
++  if (length != 4 || (address & 3) || !caller || !caller->sm_main)
++    return false;
++  const unsigned cores[] = {1, 2, 16, 17, 18, 19};
++  unsigned local = 6;
++  for (unsigned i = 0; i < 6; ++i)
++    if (caller->get_core_id() == cores[i]) local = i;
++  if (local == 6) return false;
++  const unsigned flat = (caller->get_chip_id() * caller->get_cfg().die_num +
++                         caller->get_die_id()) * 6 + local;
++  const unsigned sparse = (caller->get_chip_id() * caller->get_cfg().die_num +
++                           caller->get_die_id()) * 32 + local;
++  const reg_t offset = address - SM_DISPATCH_BASE;
++  // Old BINs encode local, flat, or sparse slots. These encodings cannot
++  // select another processor's state; completion uses the actual caller.
++  if (offset != 0x10 + 4 * local && offset != 0x10 + 4 * flat &&
++      offset != 0x10 + 4 * sparse)
++    return false;
++  return caller->sm_main->Dispatch->p6_store(caller, P6D_COMPLETE, length, bytes);
++}
+diff --git a/riscv-isa-sim/riscv/spike_mailbox_mmio.h b/riscv-isa-sim/riscv/spike_mailbox_mmio.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..6e991f6893db2422781a0c395199d4e22f0b4a90
+--- /dev/null
++++ b/riscv-isa-sim/riscv/spike_mailbox_mmio.h
+@@ -0,0 +1,32 @@
++/* Internal P6 experiment: CPU local/global access to the destination mailbox. */
++#ifndef P6_SPIKE_MAILBOX_MMIO_H
++#define P6_SPIKE_MAILBOX_MMIO_H
++#include "devices.h"
++
++static bool p6_mailbox_address(reg_t address) {
++  const reg_t local = address & ((reg_t(1) << 39) - 1);
++  return !(address >> 44) && local >= SM_MAILBOX_BASE && local < SM_MAILBOX_BASE + SM_MAILBOX_SIZE;
++}
++
++static bool p6_mailbox_mmio(processor_t *proc, reg_t address, size_t len,
++                            uint8_t *bytes, bool store) {
++  if (!proc->sm_main || !proc->sm_main->Mailbox || len != 4 || (address & 3))
++    return false;
++  unsigned chip = proc->get_chip_id(), die = proc->get_die_id();
++  if (address & (reg_t(1) << 39)) {
++    // SYSID0, GA1: destination chip/die, never the issuer's identity.
++    if (address >> 44)
++      return false;
++    chip = (address >> 42) & 3;
++    die = (address >> 40) & 3;
++  } else if (address >> 39) {
++    // Nonlocal identity bits without GA must not alias the local mailbox.
++    return false;
++  }
++  const reg_t local = address & ((reg_t(1) << 39) - 1);
++  return store ? proc->sm_main->Mailbox->store_die(
++                     chip, die, local - SM_MAILBOX_BASE, len, bytes)
++               : proc->sm_main->Mailbox->load_die(
++                     chip, die, local - SM_MAILBOX_BASE, len, bytes);
++}
++#endif
+diff --git a/riscv-isa-sim/riscv/zc-p6-peripheral.h b/riscv-isa-sim/riscv/zc-p6-peripheral.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..32e423062139938ca5759fca47c851261c156d5e
+--- /dev/null
++++ b/riscv-isa-sim/riscv/zc-p6-peripheral.h
+@@ -0,0 +1,73 @@
++/* Internal P6 transport state. Guest hardware addresses remain unchanged. */
++#ifndef ZC_P6_PERIPHERAL_H
++#define ZC_P6_PERIPHERAL_H
++#include <stdint.h>
++#include <stddef.h>
++#define P6P_OFFSET 0x320000
++#define P6P_ADDRESS (0x20000000ULL + P6P_OFFSET)
++#define P6P_MAGIC 0x50365048U
++#define P6P_MAILBOX 64
++#define P6P_DIE_SIZE (6 * 0x68)
++#define P6P_IRQ_LEVEL 0x1800
++#define P6P_IRQ_SEQUENCE 0x1810
++#define P6P_SIZE 0x2000
++static inline uint32_t p6p_le(uint32_t v)
++{
++#if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
++    return __builtin_bswap32(v);
++#else
++    return v;
++#endif
++}
++static inline uint32_t p6p_get(const uint8_t *p, unsigned off)
++{
++    return p6p_le(__atomic_load_n((const uint32_t *)(p + off), __ATOMIC_ACQUIRE));
++}
++static inline void p6p_set(uint8_t *p, unsigned off, uint32_t v)
++{
++    __atomic_store_n((uint32_t *)(p + off), p6p_le(v), __ATOMIC_RELEASE);
++}
++/* CAS keeps simultaneous remote trigger and local W1C from losing updates. */
++static inline void p6p_bits(uint8_t *p, unsigned off, uint32_t clear, uint32_t set)
++{
++    uint32_t *word = (uint32_t *)(p + off);
++    uint32_t old = __atomic_load_n(word, __ATOMIC_ACQUIRE), next;
++    do {
++        next = p6p_le((p6p_le(old) & ~clear) | set);
++    } while (!__atomic_compare_exchange_n(word, &old, next, 0,
++                                          __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE));
++}
++static inline void p6p_changed(uint8_t *p, unsigned off)
++{
++    /* The value is a generation, never a pending count. Wrap is intentional. */
++    uint32_t *word = (uint32_t *)(p + off);
++    uint32_t old = __atomic_load_n(word, __ATOMIC_ACQUIRE), next;
++    do {
++        next = p6p_le(p6p_le(old) + 1);
++    } while (!__atomic_compare_exchange_n(word, &old, next, 0,
++                                          __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE));
++}
++static inline int p6p_mailbox(uint8_t *p, unsigned linear_die, uint64_t local,
++                              size_t len, uint8_t *bytes, int write)
++{
++    if (linear_die >= 8 || len != 4 || (local & 3) ||
++        local < 0x18019000 || local >= 0x18019000 + 6 * 0x68)
++        return 0;
++    unsigned off = (unsigned)(local - 0x18019000);
++    unsigned bank = off / 0x68, reg = off % 0x68;
++    unsigned base = P6P_MAILBOX + linear_die * P6P_DIE_SIZE + bank * 0x68;
++    uint32_t v = 0;
++    if (write) {
++        for (unsigned i = 0; i < 4; ++i) v |= (uint32_t)bytes[i] << (i * 8);
++        if (reg == 0) p6p_bits(p, base, v, 0);
++        else if (reg == 4) p6p_set(p, base + reg, v);
++        else if ((reg - 8) % 12 < 8) p6p_set(p, base + reg, v);
++        else if (v) p6p_bits(p, base, 0, 1U << ((reg - 16) / 12));
++        p6p_changed(p, 16 + linear_die * 4);
++    } else {
++        if (reg < 8 || (reg - 8) % 12 < 8) v = p6p_get(p, base + reg);
++        for (unsigned i = 0; i < 4; ++i) bytes[i] = v >> (i * 8);
++    }
++    return 1;
++}
++#endif
+diff --git a/riscv-isa-sim/smart/p6_dispatch_abi.h b/riscv-isa-sim/smart/p6_dispatch_abi.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..7c85a37a4a6cd4e3f6db580ec662fe3b26f2db2b
+--- /dev/null
++++ b/riscv-isa-sim/smart/p6_dispatch_abi.h
+@@ -0,0 +1,29 @@
++/* Internal P6 experiment: offsets relative to SM_DISPATCH_BASE. */
++#ifndef P6_DISPATCH_ABI_H
++#define P6_DISPATCH_ABI_H
++#define P6D_BASE 0x10000
++#define P6D_END 0x13000
++#define P6D_MAGIC 0x50364432
++#define P6D_VERSION 2
++#define P6D_CAPACITY (P6D_BASE + 8)
++#define P6D_ERROR (P6D_BASE + 12)
++#define P6D_BUSY (P6D_BASE + 16)
++#define P6D_DONE (P6D_BASE + 24)
++#define P6D_SUBMIT (P6D_BASE + 32)
++#define P6D_ACK (P6D_BASE + 40)
++#define P6D_COMPLETE (P6D_BASE + 48)
++#define P6D_SLOT(i) (0x11000 + (i) * 0x80)
++#define P6D_PC(i) P6D_SLOT(i)
++#define P6D_SP(i) (P6D_SLOT(i) + 8)
++#define P6D_ARG(i, a) (P6D_SLOT(i) + 16 + (a) * 8)
++#define P6D_EXIT(i) (P6D_SLOT(i) + 0x50)
++#define P6D_GENERATION(i) (P6D_SLOT(i) + 0x54)
++#define P6D_HART(i) (P6D_SLOT(i) + 0x58)
++#define P6D_ERR_ACCESS 1
++#define P6D_ERR_MASK 2
++#define P6D_ERR_BUSY 3
++#define P6D_ERR_TASK 4
++#define P6D_ERR_CALLER 5
++#define P6D_ERR_UNACKED 6
++#define P6D_ERR_OVERFLOW 7
++#endif
+diff --git a/riscv-isa-sim/smart/sm_dispatch.cc b/riscv-isa-sim/smart/sm_dispatch.cc
+index b76405b02afd16b8fb14e5b5506c6837dcb84f60..a95a193c151cb9de4237afe3a65edb0b89264458 100644
+--- a/riscv-isa-sim/smart/sm_dispatch.cc
++++ b/riscv-isa-sim/smart/sm_dispatch.cc
+@@ -10,6 +10,8 @@
+ #include "smart.h"
+ #include <list>
+ #include <stdio.h>
++#include "p6_dispatch_abi.h"
++#include "spike_dispatch_v2.inc"
+ 
+ bool mcu_need_halted = false;
+ bool npu_started = false;
+@@ -37,7 +39,14 @@ sm_dispatch_t::sm_dispatch_t(sim_t *sim, sm_main_t *sm) {
+   Busys.resize(total_cores, false);
+   Exit_codes.resize(total_cores, 0);
+   order_version = false;
+-
++  p6_stacks.resize(total_cores, 0);
++  p6_generations.resize(total_cores, 0);
++
++  if (p6_dispatch_v2_enabled)
++    for (unsigned chip = 0; chip < sim->get_cfg().chip_num; ++chip)
++      for (unsigned die = 0; die < sim->get_cfg().die_num; ++die)
++        sim->get_harts().at(sim->get_cfg().trans_hartid(chip, die, 0))
++            ->sm_main = sm;
+   int core_id = 0;
+   for (unsigned chip_id = 0; chip_id < sim->get_cfg().chip_num; chip_id++) {
+     for (unsigned die_id = 0; die_id < sim->get_cfg().die_num; die_id++) {
+@@ -65,6 +74,8 @@ sm_dispatch_t::sm_dispatch_t(sim_t *sim, sm_main_t *sm) {
+           p->sm_dev_status.spend = true;
+           Busys[core_id] = false;
+           Exit_codes[core_id] = p->sm_exit_code;
++          if (p6_dispatch_v2_enabled)
++            p6_done |= U64(1) << core_id;
+           if (runtime_func) {
+             char role[48] = {};
+             runtime_dispatch_role(p, role, sizeof(role));
+@@ -97,7 +108,7 @@ sm_dispatch_t::sm_dispatch_t(sim_t *sim, sm_main_t *sm) {
+ }
+ 
+ void sm_dispatch_t::dispatch(int idx) {
+-  int task_id = order_version ? 0 : idx;
++  int task_id = p6_dispatch_v2_enabled ? idx : (order_version ? 0 : idx);
+   processor_t *p = Cores[idx];
+   // Set thread state
+   p->get_state()->pc = (reg_t)Tasks[task_id].PC;
+@@ -108,7 +119,8 @@ void sm_dispatch_t::dispatch(int idx) {
+   p->sm_dev_status.reset();
+   // For model debug
+   // [TP, SP):  each 16K, for model test
+-  U64 sp0 = SM_NPU_DBG_END - idx * 0x4000;
++  U64 sp0 = p6_dispatch_v2_enabled ? p6_stacks[idx]
++                                      : SM_NPU_DBG_END - idx * 0x4000;
+   U64 tp0 = sp0 - 0x4000;                   // 16K
+   p->get_state()->XPR.write(2, (reg_t)sp0); // SP
+   p->get_state()->XPR.write(4, (reg_t)tp0); // TP
+@@ -125,6 +137,8 @@ void sm_dispatch_t::dispatch(int idx) {
+ }
+ 
+ bool sm_dispatch_t::load(reg_t addr, size_t len, uint8_t *bytes) {
++  if (p6_dispatch_v2_enabled)
++    return p6_load(addr, len, bytes);
+   U64 *p = (U64 *)bytes;
+   U64 r = 0;
+   if (addr == SM_DISPATCH_STATUS) {
+@@ -145,6 +159,8 @@ bool sm_dispatch_t::load(reg_t addr, size_t len, uint8_t *bytes) {
+ }
+ 
+ bool sm_dispatch_t::store(reg_t addr, size_t len, const uint8_t *bytes) {
++  if (p6_dispatch_v2_enabled)
++    return p6_store(nullptr, addr, len, bytes);
+   if (addr >= SM_DISPATCH_END)
+     return false;
+   U64 *p = (U64 *)bytes;
+diff --git a/riscv-isa-sim/smart/sm_dispatch.h b/riscv-isa-sim/smart/sm_dispatch.h
+index ff1903f423952398e27d5aa113cf8a6f67d08697..1cfc2847c059edc730f3fb5cbb17b2038cf8b205 100644
+--- a/riscv-isa-sim/smart/sm_dispatch.h
++++ b/riscv-isa-sim/smart/sm_dispatch.h
+@@ -7,6 +7,7 @@
+ #include "sm_types.h"
+ #include <vector>
+ 
++extern bool p6_dispatch_v2_enabled;
+ class sim_t;
+ class processor_t;
+ class mem_t;
+@@ -26,11 +27,18 @@ class sm_dispatch_t : public abstract_device_t {
+   std::vector<U32> Exit_codes;
+   std::vector<U32> Activated_cores;
+   std::vector<reg_t> PC_addrs;
++  std::vector<U64> p6_stacks;
++  std::vector<U32> p6_generations;
++  U64 p6_done = 0;
++  U32 p6_error = 0;
++  bool p6_load(reg_t addr, size_t len, uint8_t *bytes);
+   bool order_version; // 0 : cfg version 1: old version
+ 
+ public:
+   sm_dispatch_t(sim_t *sim, sm_main_t *sm);
+   void dispatch(int idx);
++  bool p6_store(processor_t *caller, reg_t addr, size_t len,
++                const uint8_t *bytes);
+ 
+   // Offset within Dispatch
+   bool load(reg_t addr, size_t len, uint8_t *bytes);
+diff --git a/riscv-isa-sim/smart/spike_dispatch_v2.inc b/riscv-isa-sim/smart/spike_dispatch_v2.inc
+new file mode 100644
+index 0000000000000000000000000000000000000000..a0ce1611925aff586f91eab22209ec80d15595ed
+--- /dev/null
++++ b/riscv-isa-sim/smart/spike_dispatch_v2.inc
+@@ -0,0 +1,149 @@
++/* Local P6 experiment, included by the isolated snapshot's sm_dispatch.cc. */
++bool p6_dispatch_v2_enabled = false;
++
++static uint64_t p6_read_le(const uint8_t *p, size_t n) {
++  uint64_t value = 0;
++  for (size_t i = 0; i < n; ++i)
++    value |= uint64_t(p[i]) << (8 * i);
++  return value;
++}
++
++static void p6_write_le(uint8_t *p, size_t n, uint64_t value) {
++  for (size_t i = 0; i < n; ++i)
++    p[i] = value >> (8 * i);
++}
++
++bool sm_dispatch_t::p6_load(reg_t addr, size_t len, uint8_t *bytes) {
++  uint64_t value = 0;
++  size_t width = 4;
++  if (addr == P6D_BASE)
++    value = P6D_MAGIC;
++  else if (addr == P6D_BASE + 4)
++    value = P6D_VERSION;
++  else if (addr == P6D_CAPACITY)
++    value = total_cores;
++  else if (addr == P6D_ERROR)
++    value = p6_error;
++  else if (addr == P6D_BUSY || addr == P6D_DONE) {
++    width = 8;
++    if (addr == P6D_DONE)
++      value = p6_done;
++    else
++      for (int i = 0; i < total_cores; ++i)
++        if (Busys[i])
++          value |= uint64_t(1) << i;
++  } else if (addr >= P6D_SLOT(0) && addr < P6D_SLOT(total_cores)) {
++    unsigned slot = (addr - P6D_SLOT(0)) / 0x80;
++    unsigned off = (addr - P6D_SLOT(0)) % 0x80;
++    width = 8;
++    if (off == 0)
++      value = Tasks[slot].PC;
++    else if (off == 8)
++      value = p6_stacks[slot];
++    else if (off >= 16 && off < 80 && !(off % 8))
++      value = Tasks[slot].Args[(off - 16) / 8];
++    else if (off == 0x50) {
++      width = 4;
++      value = Exit_codes[slot];
++    } else if (off == 0x54) {
++      width = 4;
++      value = p6_generations[slot];
++    } else if (off == 0x58)
++      value = Cores[slot]->get_id();
++    else
++      return false;
++  } else
++    return false;
++  if (len != width || addr % width)
++    return false;
++  p6_write_le(bytes, len, value);
++  return true;
++}
++
++bool sm_dispatch_t::p6_store(processor_t *caller, reg_t addr, size_t len,
++                             const uint8_t *bytes) {
++  // Rejected writes latch an error without throwing a guest MMIO fault.
++  auto reject = [this](uint32_t error) {
++    if (!p6_error)
++      p6_error = error;
++    return true;
++  };
++  if (!p6_dispatch_v2_enabled || addr < P6D_BASE || addr >= P6D_END)
++    return false;
++  if ((len != 4 && len != 8) || addr % len)
++    return reject(P6D_ERR_ACCESS);
++  const uint64_t value = p6_read_le(bytes, len);
++  if (addr == P6D_COMPLETE) {
++    if (len != 4)
++      return reject(P6D_ERR_ACCESS);
++    // No software-supplied slot number: the MMU supplies the actual processor.
++    for (int i = 0; i < total_cores; ++i)
++      if (Cores[i] == caller) {
++        if (!Busys[i])
++          return reject(P6D_ERR_TASK);
++        throw sm_npucore_exit_t(uint32_t(value));
++      }
++    return reject(P6D_ERR_CALLER);
++  }
++  if (!caller || caller->get_id() != 0)
++    return reject(P6D_ERR_CALLER);
++  if (addr == P6D_ERROR) {
++    if (len != 4 || value)
++      return reject(P6D_ERR_ACCESS);
++    p6_error = 0;
++    return true;
++  }
++  const uint64_t valid = (uint64_t(1) << total_cores) - 1;
++  if (addr == P6D_SUBMIT || addr == P6D_ACK) {
++    if (len != 8)
++      return reject(P6D_ERR_ACCESS);
++    if (!value || (value & ~valid))
++      return reject(P6D_ERR_MASK);
++    if (addr == P6D_ACK) {
++      if ((value & p6_done) != value)
++        return reject(P6D_ERR_TASK);
++      p6_done &= ~value;
++      return true;
++    }
++    // Validate the entire mask before changing any core or descriptor.
++    for (int i = 0; i < total_cores; ++i)
++      if ((value >> i) & 1) {
++        if (Busys[i])
++          return reject(P6D_ERR_BUSY);
++        if ((p6_done >> i) & 1)
++          return reject(P6D_ERR_UNACKED);
++        if (!Tasks[i].PC || (Tasks[i].PC & 1) || !p6_stacks[i] ||
++            (p6_stacks[i] & 15))
++          return reject(P6D_ERR_TASK);
++        if (p6_generations[i] == UINT32_MAX)
++          return reject(P6D_ERR_OVERFLOW);
++      }
++    npu_started = true;
++    for (int i = 0; i < total_cores; ++i)
++      if ((value >> i) & 1) {
++        Busys[i] = true;
++        Exit_codes[i] = 0;
++        ++p6_generations[i];
++        dispatch(i);
++      }
++    return true;
++  }
++  if (addr >= P6D_SLOT(0) && addr < P6D_SLOT(total_cores)) {
++    unsigned slot = (addr - P6D_SLOT(0)) / 0x80;
++    unsigned off = (addr - P6D_SLOT(0)) % 0x80;
++    if (len != 8 || off >= 80 || off % 8)
++      return reject(P6D_ERR_ACCESS);
++    if (Busys[slot])
++      return reject(P6D_ERR_BUSY);
++    if ((p6_done >> slot) & 1)
++      return reject(P6D_ERR_UNACKED);
++    if (off == 0)
++      Tasks[slot].PC = value;
++    else if (off == 8)
++      p6_stacks[slot] = value;
++    else
++      Tasks[slot].Args[(off - 16) / 8] = value;
++    return true;
++  }
++  return reject(P6D_ERR_ACCESS);
++}
+diff --git a/riscv-isa-sim/spike_main/spike.cc b/riscv-isa-sim/spike_main/spike.cc
+index 5cc8df6c89514576d6e48bef98055378db1b659b..8a55846ba46d86f67d554f47f69f277a16f204db 100644
+--- a/riscv-isa-sim/spike_main/spike.cc
++++ b/riscv-isa-sim/spike_main/spike.cc
+@@ -13,6 +13,7 @@
+ #include "sim.h"
+ #include "sm_regs.h"
+ #include "smart.h"
++#include "sm_dispatch.h"
+ #include <chrono>
+ #include <cinttypes>
+ #include <dlfcn.h>
+@@ -26,12 +27,16 @@
+ #include <stdlib.h>
+ #include <string>
+ #include <vector>
++#include "spike_shared_memory.h"
++#include "spike_pcie_proxy.h"
+ 
+ static void help(int exit_code = 1) {
+   fprintf(stderr, "Spike RISC-V ISA Simulator " SPIKE_VERSION "\n\n");
+   fprintf(stderr,
+           "usage: spike [host options] <target program> [target options]\n");
+   fprintf(stderr, "Host Options:\n");
++  fprintf(stderr, "  --p6-dispatch-v2      opt-in P6 24/48-slot dispatcher\n");
++  fprintf(stderr, "  --p6-shared-ddr=<base:size:fd>  P6 shared DDR (hex addresses)\n");
+   fprintf(stderr,
+           "  -p<n>                 Simulate <n> processors [default 1]\n");
+   fprintf(stderr, "  -m<n>                 Provide <n> MiB of target memory "
+@@ -331,7 +336,7 @@ make_mems(const std::vector<mem_cfg_t> &layout, int ddr0_fd, int ddr1_fd) {
+                                               : -1;
+     mems.push_back(std::make_pair(
+         cfg.get_base(),
+-        fd < 0 ? static_cast<abstract_mem_t *>(new mem_t(cfg.get_size()))
++        fd < 0 ? static_cast<abstract_mem_t *>(p6_make_memory(cfg))
+                : static_cast<abstract_mem_t *>(
+                      new shared_mem_t(fd, cfg.get_size()))));
+   }
+@@ -476,6 +481,11 @@ int main(int argc, char **argv) {
+   };
+ 
+   option_parser_t parser;
++  parser.option(0, "p6-pcie-proxy", 0,
++    [&](const char *) { p6_pcie_proxy_enabled = true; });
++  parser.option(0, "p6-dispatch-v2", 0,
++                [&](const char *) { p6_dispatch_v2_enabled = true; });
++  parser.option(0, "p6-shared-ddr", 1, p6_add_shared_region);
+   parser.help(&suggest_help);
+   parser.option(0, "p1-ddr0-fd", 1,
+                 [&](const char *s) { ddr0_fd = atoul_safe(s); });
+@@ -692,8 +702,15 @@ int main(int argc, char **argv) {
+       (ddr0_fd < 0 || ddr1_fd < 0 || cfg.chip_num != 1 || cfg.die_num != 1))
+     throw std::runtime_error(
+         "P1 shared DDR requires both FDs and a single die");
++  // P6 dispatcher topology validation.
++  if (p6_dispatch_v2_enabled &&
++      (!cfg.runtime_func || !cfg.sm_glb_en || cfg.chip_id_bw != 2 ||
++       cfg.die_id_bw != 2 || cfg.hartid_bw != 5 || cfg.die_num != 4 ||
++       (cfg.chip_num != 1 && cfg.chip_num != 2)))
++    throw std::runtime_error("P6 dispatcher requires P6 runtime topology");
++  // End P6 dispatcher validation.
+   std::vector<std::pair<reg_t, abstract_mem_t *>> mems =
+-      make_mems(cfg.mem_layout, ddr0_fd, ddr1_fd);
++      (p6_validate_shared_regions(cfg), make_mems(cfg.mem_layout, ddr0_fd, ddr1_fd));
+ 
+   if (kernel && check_file_exists(kernel)) {
+     const char *isa = cfg.isa;
+@@ -747,6 +764,8 @@ int main(int argc, char **argv) {
+   sim_t s(&cfg, 0, mems, plugin_device_factories, htif_args, dm_config,
+           log_path, dtb_enabled, dtb_file, socket, cmd_file, instructions);
+ 
++  p6_install_pcie_proxy(s, mems);
++
+   // 2025.1.11
+   sm_main_t *sm_obj = sm_start(&s);
+ 
+diff --git a/riscv-isa-sim/spike_main/spike_pcie_proxy.h b/riscv-isa-sim/spike_main/spike_pcie_proxy.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..64cab39bc58659c09c097a3980d127cab9f87a83
+--- /dev/null
++++ b/riscv-isa-sim/spike_main/spike_pcie_proxy.h
+@@ -0,0 +1,85 @@
++/* Internal local P6 adapter; no changes to the original simulator checkout. */
++#pragma once
++#include <chrono>
++#include <mutex>
++#include <thread>
++
++static bool p6_pcie_proxy_enabled = false;
++
++class p6_pcie_proxy_t final : public abstract_device_t {
++  uint8_t *mailbox;
++  std::mutex lock;
++
++  static uint32_t read32(const uint8_t *p) {
++    return uint32_t(p[0]) | uint32_t(p[1]) << 8 |
++           uint32_t(p[2]) << 16 | uint32_t(p[3]) << 24;
++  }
++  static void put32(uint8_t *p, uint32_t v) {
++    for (unsigned i = 0; i < 4; ++i) p[i] = v >> (8 * i);
++  }
++  [[noreturn]] static void fail() {
++    fprintf(stderr, "P6 PCIe proxy failed; terminating model to prevent false CP completion\n");
++    fflush(stderr);
++    _exit(86);
++  }
++  bool access(reg_t addr, size_t len, uint8_t *bytes, bool write) {
++    std::lock_guard<std::mutex> guard(lock);
++    while (len) {
++      const size_t chunk = std::min(len, size_t(4096));
++      if (__atomic_load_n(reinterpret_cast<uint32_t *>(mailbox + 4),
++                          __ATOMIC_ACQUIRE) != 0) fail();
++      const uint64_t syspa = addr + (1ULL << 44);
++      for (unsigned i = 0; i < 8; ++i) mailbox[16 + i] = syspa >> (8 * i);
++      put32(mailbox + 24, chunk);
++      put32(mailbox + 28, write);
++      if (write) memcpy(mailbox + 64, bytes, chunk);
++      __atomic_store_n(reinterpret_cast<uint32_t *>(mailbox + 4), 1,
++                       __ATOMIC_RELEASE);
++      auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
++      uint32_t state;
++      while ((state = __atomic_load_n(reinterpret_cast<uint32_t *>(mailbox + 4),
++                                      __ATOMIC_ACQUIRE)) == 1) {
++        if (std::chrono::steady_clock::now() >= deadline) fail();
++        std::this_thread::sleep_for(std::chrono::microseconds(100));
++      }
++      if (state != 2) fail();
++      if (!write) memcpy(bytes, mailbox + 64, chunk);
++      __atomic_store_n(reinterpret_cast<uint32_t *>(mailbox + 4), 0,
++                       __ATOMIC_RELEASE);
++      addr += chunk;
++      bytes += chunk;
++      len -= chunk;
++    }
++    return true;
++  }
++public:
++  explicit p6_pcie_proxy_t(uint8_t *p) : mailbox(p) {
++    if (read32(p) != 0x50365058 || !read32(p + 8) || read32(p + 4))
++      throw std::runtime_error("P6 PCIe proxy requires pcie-p2p=on fresh card memory");
++  }
++  bool load(reg_t addr, size_t len, uint8_t *bytes) override {
++    return access(addr, len, bytes, false);
++  }
++  bool store(reg_t addr, size_t len, const uint8_t *bytes) override {
++    return access(addr, len, const_cast<uint8_t *>(bytes), true);
++  }
++  reg_t size() override { return 1ULL << 44; }
++};
++
++static void p6_install_pcie_proxy(sim_t &sim,
++    const std::vector<std::pair<reg_t, abstract_mem_t *>> &mems) {
++  if (!p6_pcie_proxy_enabled) return;
++  if (!p6_dispatch_v2_enabled || p6_shared_regions.empty())
++    throw std::runtime_error("P6 PCIe proxy requires shared DDR and dispatcher v2");
++  for (const auto &mem : mems) {
++    if (mem.first == 0x20000000) {
++      auto p = reinterpret_cast<uint8_t *>(mem.second->contents(0x300000));
++      sim.add_device(1ULL << 44, std::make_shared<p6_pcie_proxy_t>(p));
++      __atomic_store_n(reinterpret_cast<uint32_t *>(p + 12), 0x50365058,
++                       __ATOMIC_RELEASE);
++      fprintf(stderr, "P6 PCIe SYS_PA proxy enabled (exit die0)\n");
++      return;
++    }
++  }
++  throw std::runtime_error("P6 PCIe proxy missing DDR0");
++}
+diff --git a/riscv-isa-sim/spike_main/spike_shared_memory.h b/riscv-isa-sim/spike_main/spike_shared_memory.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..dd46e27f6d5c8ae3c3ad0ce9b7dd3a817c2f724c
+--- /dev/null
++++ b/riscv-isa-sim/spike_main/spike_shared_memory.h
+@@ -0,0 +1,95 @@
++/* Internal local P6 experiment; installed only in an isolated Spike snapshot. */
++#pragma once
++#include <cerrno>
++#include <cstdio>
++#include <cstring>
++#include <fcntl.h>
++#include <map>
++#include <set>
++#include <stdexcept>
++#include <sys/mman.h>
++#include <sys/stat.h>
++#include <unistd.h>
++
++struct p6_memory_spec {
++  uint64_t size;
++  int fd;
++};
++static std::map<uint64_t, p6_memory_spec> p6_shared_regions;
++
++static void p6_add_shared_region(const char *text) {
++  unsigned long long base, size;
++  int fd, end = 0;
++  if (sscanf(text, "%llx:%llx:%d%n", &base, &size, &fd, &end) != 3 ||
++      text[end] || fd < 0 || !size || (base & 4095) || (size & 4095) ||
++      !p6_shared_regions.emplace(base, p6_memory_spec{size, fd}).second)
++    throw std::runtime_error("invalid/duplicate --p6-shared-ddr=hexbase:hexsize:fd");
++}
++
++static void p6_validate_shared_regions(const cfg_t &cfg) {
++  if (p6_shared_regions.empty())
++    return;
++  if (!cfg.runtime_func || !cfg.sm_glb_en || cfg.chip_id_bw != 2 ||
++      cfg.die_id_bw != 2 || cfg.hartid_bw != 5 || cfg.die_num != 4 ||
++      (cfg.chip_num != 1 && cfg.chip_num != 2))
++    throw std::runtime_error("P6 shared DDR requires explicit P6 runtime topology");
++  std::map<uint64_t, uint64_t> expected{{SM_DDR0_BASE, SM_DDR0_SIZE}};
++  for (unsigned chip = 0; chip < cfg.chip_num; ++chip)
++    for (unsigned die = 0; die < cfg.die_num; ++die)
++      expected.emplace(cfg.trans_addr(chip, die, SM_DDR1_BASE), SM_DDR1_SIZE);
++  if (expected.size() != p6_shared_regions.size())
++    throw std::runtime_error("P6 shared DDR requires every declared DDR region");
++  std::set<std::pair<dev_t, ino_t>> identities;
++  for (const auto &item : p6_shared_regions) {
++    const auto found = expected.find(item.first);
++    struct stat st;
++    const int seals = fcntl(item.second.fd, F_GET_SEALS);
++    const int required = F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_SEAL;
++    if (found == expected.end() || found->second != item.second.size ||
++        fstat(item.second.fd, &st) || !S_ISREG(st.st_mode) ||
++        uint64_t(st.st_size) != item.second.size || seals < 0 ||
++        (seals & required) != required || (seals & F_SEAL_WRITE) ||
++        (fcntl(item.second.fd, F_GETFL) & O_ACCMODE) != O_RDWR ||
++        !identities.emplace(st.st_dev, st.st_ino).second)
++      throw std::runtime_error("P6 shared DDR descriptor/topology validation failed");
++  }
++}
++
++class p6_shared_mem_t final : public abstract_mem_t {
++  char *data;
++  reg_t length;
++public:
++  explicit p6_shared_mem_t(const p6_memory_spec &spec) : length(spec.size) {
++    void *mapping = mmap(nullptr, length, PROT_READ | PROT_WRITE,
++                         MAP_SHARED, spec.fd, 0);
++    if (mapping == MAP_FAILED)
++      throw std::runtime_error("P6 mmap shared DDR failed");
++    data = static_cast<char *>(mapping);
++    close(spec.fd);
++  }
++  ~p6_shared_mem_t() override { munmap(data, length); }
++  bool load(reg_t addr, size_t count, uint8_t *bytes) override {
++    if (addr > length || count > length - addr)
++      return false;
++    memcpy(bytes, data + addr, count);
++    return true;
++  }
++  bool store(reg_t addr, size_t count, const uint8_t *bytes) override {
++    if (addr > length || count > length - addr)
++      return false;
++    memcpy(data + addr, bytes, count);
++    return true;
++  }
++  char *contents(reg_t addr) override { return addr < length ? data + addr : nullptr; }
++  reg_t size() override { return length; }
++  void dump(std::ostream &) override {
++    throw std::runtime_error("P6 sparse shared DDR dump is unsupported");
++  }
++};
++
++static abstract_mem_t *p6_make_memory(const mem_cfg_t &region) {
++  const auto found = p6_shared_regions.find(region.get_base());
++  if (found == p6_shared_regions.end())
++    return new mem_t(region.get_size());
++  return new p6_shared_mem_t(found->second);
++}
+
+base-commit: fa4b36d1235b589d01e2cc08c090bb09c0b88a9c
+-- 
+2.34.1
+

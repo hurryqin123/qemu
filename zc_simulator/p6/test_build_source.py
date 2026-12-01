@@ -48,8 +48,8 @@ class SourceRevisionTest(unittest.TestCase):
             git(model, 'commit', '-m', 'newer checkout')
             (repo / 'untracked.txt').write_text('must stay outside archive\n')
             before = git(repo, 'status', '--porcelain')
-            for revision in (None, pinned_main):
-                work = root / ('default' if revision is None else 'explicit')
+            for revision in ('main', pinned_main):
+                work = root / ('named' if revision == 'main' else 'explicit')
                 command = [sys.executable, str(SCRIPT), '--simulator', str(repo),
                            '--work', str(work), '--snapshot-only']
                 if revision:

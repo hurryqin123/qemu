@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "checks": {
+    "4die-valid": true,
+    "4die-missing": true,
+    "4die-duplicate_base": true,
+    "4die-alias_fd": true,
+    "4die-readonly": true,
+    "4die-unsealed": true,
+    "4die-wrong_size": true,
+    "4die-wrong_topology": true,
+    "4die-unknown_region": true,
+    "8die-valid": true,
+    "8die-missing": true,
+    "8die-duplicate_base": true,
+    "8die-alias_fd": true,
+    "8die-readonly": true,
+    "8die-unsealed": true,
+    "8die-wrong_size": true,
+    "8die-wrong_topology": true,
+    "8die-unknown_region": true
+  },
+  "scope": "Spike-shared-DDR-validation",
+  "spike_sha256": "de9d3651dcb6d6732368e445b2cd0fec371f43021b35f864200ec9090a015a69",
+  "source_sha256": "84b3a727e4d18280c3e7ef82b70e59902680137b3cb55b131e8d935c48129ba6"
+}

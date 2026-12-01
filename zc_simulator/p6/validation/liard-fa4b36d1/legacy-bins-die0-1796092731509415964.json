@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "die": 0,
+  "checks": {
+    "clean_exit": true,
+    "old_BINS_actual_IRQ_and_DDR_result": true,
+    "two_real_worker_completions": true,
+    "old_CFG_unchanged": true
+  },
+  "scope": "unmodified-old-runtime-BIN; config adjusted only for selected die",
+  "input_hashes": {
+    "gen_runtime_mailbox_split_bins.pl": "e2c13c10449aef76b245953f26b9675c764f3b2d826afb52bbdb6bb1a28a757c",
+    "gen_runtime_mailbox_npu2npu_pingpong.pl": "369913f0940453600a114e2a23d04545f93dac8c914d0a8fd27d767ed3af3f24",
+    "firmware_split.cfg": "4005e2d6fd9d3a932161cb5cbbaeefda0be652c6a7ed0225ca049afa03d607b5",
+    "runtime_mailbox_npu2npu_pingpong.bin": "879234118ab0bfaee6ccd0bd3d004303e004eeb4d6cceb5863d9b05720849363",
+    "runtime_mailbox_npu2npu_pingpong_input.bin": "8a851ff82ee7048ad09ec3847f1ddf44944104d2cbd17ef4e3db22c6785a0d45",
+    "runtime_mailbox_soc_mcu0.bin": "0427f08a6818fcf551672893c3ed2242b2ddfb6ca0b80710bc6e967ebb47f71c",
+    "runtime_mailbox_npu3.bin": "be466c285a70825759291ccbea25f49e28f26468a2a86be9a2b7bb539097b102"
+  }
+}

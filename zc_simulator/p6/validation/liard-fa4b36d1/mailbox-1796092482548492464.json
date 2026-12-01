@@ -1,0 +1,1486 @@
+{
+  "passed": true,
+  "cases": {
+    "4die": {
+      "passed": true,
+      "checks": {
+        "spike_clean_exit": true,
+        "bad_addresses_width_reserved_faults": true,
+        "all_directed_die_pairs": true,
+        "all_real_CP_then_IRQ_ack_pairs": true,
+        "ep0_firmware_completed": true,
+        "ep0_die0_bank0_real_IRQ_identity_count": true,
+        "ep0_die0_bank0_all_channels_and_local_state": true,
+        "ep0_die0_bank1_real_IRQ_identity_count": true,
+        "ep0_die0_bank1_all_channels_and_local_state": true,
+        "ep0_die0_bank2_real_IRQ_identity_count": true,
+        "ep0_die0_bank2_all_channels_and_local_state": true,
+        "ep0_die0_bank3_real_IRQ_identity_count": true,
+        "ep0_die0_bank3_all_channels_and_local_state": true,
+        "ep0_die0_bank4_real_IRQ_identity_count": true,
+        "ep0_die0_bank4_all_channels_and_local_state": true,
+        "ep0_die0_bank5_real_IRQ_identity_count": true,
+        "ep0_die0_bank5_all_channels_and_local_state": true,
+        "ep0_die1_bank0_real_IRQ_identity_count": true,
+        "ep0_die1_bank0_all_channels_and_local_state": true,
+        "ep0_die1_bank1_real_IRQ_identity_count": true,
+        "ep0_die1_bank1_all_channels_and_local_state": true,
+        "ep0_die1_bank2_real_IRQ_identity_count": true,
+        "ep0_die1_bank2_all_channels_and_local_state": true,
+        "ep0_die1_bank3_real_IRQ_identity_count": true,
+        "ep0_die1_bank3_all_channels_and_local_state": true,
+        "ep0_die1_bank4_real_IRQ_identity_count": true,
+        "ep0_die1_bank4_all_channels_and_local_state": true,
+        "ep0_die1_bank5_real_IRQ_identity_count": true,
+        "ep0_die1_bank5_all_channels_and_local_state": true,
+        "ep0_die2_bank0_real_IRQ_identity_count": true,
+        "ep0_die2_bank0_all_channels_and_local_state": true,
+        "ep0_die2_bank1_real_IRQ_identity_count": true,
+        "ep0_die2_bank1_all_channels_and_local_state": true,
+        "ep0_die2_bank2_real_IRQ_identity_count": true,
+        "ep0_die2_bank2_all_channels_and_local_state": true,
+        "ep0_die2_bank3_real_IRQ_identity_count": true,
+        "ep0_die2_bank3_all_channels_and_local_state": true,
+        "ep0_die2_bank4_real_IRQ_identity_count": true,
+        "ep0_die2_bank4_all_channels_and_local_state": true,
+        "ep0_die2_bank5_real_IRQ_identity_count": true,
+        "ep0_die2_bank5_all_channels_and_local_state": true,
+        "ep0_die3_bank0_real_IRQ_identity_count": true,
+        "ep0_die3_bank0_all_channels_and_local_state": true,
+        "ep0_die3_bank1_real_IRQ_identity_count": true,
+        "ep0_die3_bank1_all_channels_and_local_state": true,
+        "ep0_die3_bank2_real_IRQ_identity_count": true,
+        "ep0_die3_bank2_all_channels_and_local_state": true,
+        "ep0_die3_bank3_real_IRQ_identity_count": true,
+        "ep0_die3_bank3_all_channels_and_local_state": true,
+        "ep0_die3_bank4_real_IRQ_identity_count": true,
+        "ep0_die3_bank4_all_channels_and_local_state": true,
+        "ep0_die3_bank5_real_IRQ_identity_count": true,
+        "ep0_die3_bank5_all_channels_and_local_state": true,
+        "ep1_firmware_completed": true,
+        "ep1_die0_bank0_real_IRQ_identity_count": true,
+        "ep1_die0_bank0_all_channels_and_local_state": true,
+        "ep1_die0_bank1_real_IRQ_identity_count": true,
+        "ep1_die0_bank1_all_channels_and_local_state": true,
+        "ep1_die0_bank2_real_IRQ_identity_count": true,
+        "ep1_die0_bank2_all_channels_and_local_state": true,
+        "ep1_die0_bank3_real_IRQ_identity_count": true,
+        "ep1_die0_bank3_all_channels_and_local_state": true,
+        "ep1_die0_bank4_real_IRQ_identity_count": true,
+        "ep1_die0_bank4_all_channels_and_local_state": true,
+        "ep1_die0_bank5_real_IRQ_identity_count": true,
+        "ep1_die0_bank5_all_channels_and_local_state": true,
+        "ep1_die1_bank0_real_IRQ_identity_count": true,
+        "ep1_die1_bank0_all_channels_and_local_state": true,
+        "ep1_die1_bank1_real_IRQ_identity_count": true,
+        "ep1_die1_bank1_all_channels_and_local_state": true,
+        "ep1_die1_bank2_real_IRQ_identity_count": true,
+        "ep1_die1_bank2_all_channels_and_local_state": true,
+        "ep1_die1_bank3_real_IRQ_identity_count": true,
+        "ep1_die1_bank3_all_channels_and_local_state": true,
+        "ep1_die1_bank4_real_IRQ_identity_count": true,
+        "ep1_die1_bank4_all_channels_and_local_state": true,
+        "ep1_die1_bank5_real_IRQ_identity_count": true,
+        "ep1_die1_bank5_all_channels_and_local_state": true,
+        "ep1_die2_bank0_real_IRQ_identity_count": true,
+        "ep1_die2_bank0_all_channels_and_local_state": true,
+        "ep1_die2_bank1_real_IRQ_identity_count": true,
+        "ep1_die2_bank1_all_channels_and_local_state": true,
+        "ep1_die2_bank2_real_IRQ_identity_count": true,
+        "ep1_die2_bank2_all_channels_and_local_state": true,
+        "ep1_die2_bank3_real_IRQ_identity_count": true,
+        "ep1_die2_bank3_all_channels_and_local_state": true,
+        "ep1_die2_bank4_real_IRQ_identity_count": true,
+        "ep1_die2_bank4_all_channels_and_local_state": true,
+        "ep1_die2_bank5_real_IRQ_identity_count": true,
+        "ep1_die2_bank5_all_channels_and_local_state": true,
+        "ep1_die3_bank0_real_IRQ_identity_count": true,
+        "ep1_die3_bank0_all_channels_and_local_state": true,
+        "ep1_die3_bank1_real_IRQ_identity_count": true,
+        "ep1_die3_bank1_all_channels_and_local_state": true,
+        "ep1_die3_bank2_real_IRQ_identity_count": true,
+        "ep1_die3_bank2_all_channels_and_local_state": true,
+        "ep1_die3_bank3_real_IRQ_identity_count": true,
+        "ep1_die3_bank3_all_channels_and_local_state": true,
+        "ep1_die3_bank4_real_IRQ_identity_count": true,
+        "ep1_die3_bank4_all_channels_and_local_state": true,
+        "ep1_die3_bank5_real_IRQ_identity_count": true,
+        "ep1_die3_bank5_all_channels_and_local_state": true
+      },
+      "die_count": 4,
+      "elf_sha256": "e073cfb69042f8cf3b2e78fc385c5e3afc064e1184460abe3886ef9eab388625",
+      "firmware_checks": 2236,
+      "records": [
+        {
+          "die": 0,
+          "bank": 0,
+          "hart": 1,
+          "interrupts": 18,
+          "channels": [
+            4,
+            4,
+            4,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 0,
+          "bank": 1,
+          "hart": 2,
+          "interrupts": 18,
+          "channels": [
+            4,
+            4,
+            4,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 0,
+          "bank": 2,
+          "hart": 16,
+          "interrupts": 27,
+          "channels": [
+            7,
+            7,
+            7,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 0,
+          "bank": 3,
+          "hart": 17,
+          "interrupts": 18,
+          "channels": [
+            4,
+            4,
+            4,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 0,
+          "bank": 4,
+          "hart": 18,
+          "interrupts": 18,
+          "channels": [
+            4,
+            4,
+            4,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 0,
+          "bank": 5,
+          "hart": 19,
+          "interrupts": 18,
+          "channels": [
+            4,
+            4,
+            4,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 1,
+          "bank": 0,
+          "hart": 33,
+          "interrupts": 18,
+          "channels": [
+            4,
+            4,
+            4,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 1,
+          "bank": 1,
+          "hart": 34,
+          "interrupts": 18,
+          "channels": [
+            4,
+            4,
+            4,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 1,
+          "bank": 2,
+          "hart": 48,
+          "interrupts": 27,
+          "channels": [
+            7,
+            7,
+            7,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 1,
+          "bank": 3,
+          "hart": 49,
+          "interrupts": 18,
+          "channels": [
+            4,
+            4,
+            4,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 1,
+          "bank": 4,
+          "hart": 50,
+          "interrupts": 18,
+          "channels": [
+            4,
+            4,
+            4,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 1,
+          "bank": 5,
+          "hart": 51,
+          "interrupts": 18,
+          "channels": [
+            4,
+            4,
+            4,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 2,
+          "bank": 0,
+          "hart": 65,
+          "interrupts": 18,
+          "channels": [
+            4,
+            4,
+            4,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 2,
+          "bank": 1,
+          "hart": 66,
+          "interrupts": 18,
+          "channels": [
+            4,
+            4,
+            4,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 2,
+          "bank": 2,
+          "hart": 80,
+          "interrupts": 27,
+          "channels": [
+            7,
+            7,
+            7,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 2,
+          "bank": 3,
+          "hart": 81,
+          "interrupts": 18,
+          "channels": [
+            4,
+            4,
+            4,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 2,
+          "bank": 4,
+          "hart": 82,
+          "interrupts": 18,
+          "channels": [
+            4,
+            4,
+            4,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 2,
+          "bank": 5,
+          "hart": 83,
+          "interrupts": 18,
+          "channels": [
+            4,
+            4,
+            4,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 3,
+          "bank": 0,
+          "hart": 97,
+          "interrupts": 18,
+          "channels": [
+            4,
+            4,
+            4,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 3,
+          "bank": 1,
+          "hart": 98,
+          "interrupts": 18,
+          "channels": [
+            4,
+            4,
+            4,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 3,
+          "bank": 2,
+          "hart": 112,
+          "interrupts": 27,
+          "channels": [
+            7,
+            7,
+            7,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 3,
+          "bank": 3,
+          "hart": 113,
+          "interrupts": 18,
+          "channels": [
+            4,
+            4,
+            4,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 3,
+          "bank": 4,
+          "hart": 114,
+          "interrupts": 18,
+          "channels": [
+            4,
+            4,
+            4,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 3,
+          "bank": 5,
+          "hart": 115,
+          "interrupts": 18,
+          "channels": [
+            4,
+            4,
+            4,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    "8die": {
+      "passed": true,
+      "checks": {
+        "spike_clean_exit": true,
+        "bad_addresses_width_reserved_faults": true,
+        "all_directed_die_pairs": true,
+        "all_real_CP_then_IRQ_ack_pairs": true,
+        "ep0_firmware_completed": true,
+        "ep0_die0_bank0_real_IRQ_identity_count": true,
+        "ep0_die0_bank0_all_channels_and_local_state": true,
+        "ep0_die0_bank1_real_IRQ_identity_count": true,
+        "ep0_die0_bank1_all_channels_and_local_state": true,
+        "ep0_die0_bank2_real_IRQ_identity_count": true,
+        "ep0_die0_bank2_all_channels_and_local_state": true,
+        "ep0_die0_bank3_real_IRQ_identity_count": true,
+        "ep0_die0_bank3_all_channels_and_local_state": true,
+        "ep0_die0_bank4_real_IRQ_identity_count": true,
+        "ep0_die0_bank4_all_channels_and_local_state": true,
+        "ep0_die0_bank5_real_IRQ_identity_count": true,
+        "ep0_die0_bank5_all_channels_and_local_state": true,
+        "ep0_die1_bank0_real_IRQ_identity_count": true,
+        "ep0_die1_bank0_all_channels_and_local_state": true,
+        "ep0_die1_bank1_real_IRQ_identity_count": true,
+        "ep0_die1_bank1_all_channels_and_local_state": true,
+        "ep0_die1_bank2_real_IRQ_identity_count": true,
+        "ep0_die1_bank2_all_channels_and_local_state": true,
+        "ep0_die1_bank3_real_IRQ_identity_count": true,
+        "ep0_die1_bank3_all_channels_and_local_state": true,
+        "ep0_die1_bank4_real_IRQ_identity_count": true,
+        "ep0_die1_bank4_all_channels_and_local_state": true,
+        "ep0_die1_bank5_real_IRQ_identity_count": true,
+        "ep0_die1_bank5_all_channels_and_local_state": true,
+        "ep0_die2_bank0_real_IRQ_identity_count": true,
+        "ep0_die2_bank0_all_channels_and_local_state": true,
+        "ep0_die2_bank1_real_IRQ_identity_count": true,
+        "ep0_die2_bank1_all_channels_and_local_state": true,
+        "ep0_die2_bank2_real_IRQ_identity_count": true,
+        "ep0_die2_bank2_all_channels_and_local_state": true,
+        "ep0_die2_bank3_real_IRQ_identity_count": true,
+        "ep0_die2_bank3_all_channels_and_local_state": true,
+        "ep0_die2_bank4_real_IRQ_identity_count": true,
+        "ep0_die2_bank4_all_channels_and_local_state": true,
+        "ep0_die2_bank5_real_IRQ_identity_count": true,
+        "ep0_die2_bank5_all_channels_and_local_state": true,
+        "ep0_die3_bank0_real_IRQ_identity_count": true,
+        "ep0_die3_bank0_all_channels_and_local_state": true,
+        "ep0_die3_bank1_real_IRQ_identity_count": true,
+        "ep0_die3_bank1_all_channels_and_local_state": true,
+        "ep0_die3_bank2_real_IRQ_identity_count": true,
+        "ep0_die3_bank2_all_channels_and_local_state": true,
+        "ep0_die3_bank3_real_IRQ_identity_count": true,
+        "ep0_die3_bank3_all_channels_and_local_state": true,
+        "ep0_die3_bank4_real_IRQ_identity_count": true,
+        "ep0_die3_bank4_all_channels_and_local_state": true,
+        "ep0_die3_bank5_real_IRQ_identity_count": true,
+        "ep0_die3_bank5_all_channels_and_local_state": true,
+        "ep0_die4_bank0_real_IRQ_identity_count": true,
+        "ep0_die4_bank0_all_channels_and_local_state": true,
+        "ep0_die4_bank1_real_IRQ_identity_count": true,
+        "ep0_die4_bank1_all_channels_and_local_state": true,
+        "ep0_die4_bank2_real_IRQ_identity_count": true,
+        "ep0_die4_bank2_all_channels_and_local_state": true,
+        "ep0_die4_bank3_real_IRQ_identity_count": true,
+        "ep0_die4_bank3_all_channels_and_local_state": true,
+        "ep0_die4_bank4_real_IRQ_identity_count": true,
+        "ep0_die4_bank4_all_channels_and_local_state": true,
+        "ep0_die4_bank5_real_IRQ_identity_count": true,
+        "ep0_die4_bank5_all_channels_and_local_state": true,
+        "ep0_die5_bank0_real_IRQ_identity_count": true,
+        "ep0_die5_bank0_all_channels_and_local_state": true,
+        "ep0_die5_bank1_real_IRQ_identity_count": true,
+        "ep0_die5_bank1_all_channels_and_local_state": true,
+        "ep0_die5_bank2_real_IRQ_identity_count": true,
+        "ep0_die5_bank2_all_channels_and_local_state": true,
+        "ep0_die5_bank3_real_IRQ_identity_count": true,
+        "ep0_die5_bank3_all_channels_and_local_state": true,
+        "ep0_die5_bank4_real_IRQ_identity_count": true,
+        "ep0_die5_bank4_all_channels_and_local_state": true,
+        "ep0_die5_bank5_real_IRQ_identity_count": true,
+        "ep0_die5_bank5_all_channels_and_local_state": true,
+        "ep0_die6_bank0_real_IRQ_identity_count": true,
+        "ep0_die6_bank0_all_channels_and_local_state": true,
+        "ep0_die6_bank1_real_IRQ_identity_count": true,
+        "ep0_die6_bank1_all_channels_and_local_state": true,
+        "ep0_die6_bank2_real_IRQ_identity_count": true,
+        "ep0_die6_bank2_all_channels_and_local_state": true,
+        "ep0_die6_bank3_real_IRQ_identity_count": true,
+        "ep0_die6_bank3_all_channels_and_local_state": true,
+        "ep0_die6_bank4_real_IRQ_identity_count": true,
+        "ep0_die6_bank4_all_channels_and_local_state": true,
+        "ep0_die6_bank5_real_IRQ_identity_count": true,
+        "ep0_die6_bank5_all_channels_and_local_state": true,
+        "ep0_die7_bank0_real_IRQ_identity_count": true,
+        "ep0_die7_bank0_all_channels_and_local_state": true,
+        "ep0_die7_bank1_real_IRQ_identity_count": true,
+        "ep0_die7_bank1_all_channels_and_local_state": true,
+        "ep0_die7_bank2_real_IRQ_identity_count": true,
+        "ep0_die7_bank2_all_channels_and_local_state": true,
+        "ep0_die7_bank3_real_IRQ_identity_count": true,
+        "ep0_die7_bank3_all_channels_and_local_state": true,
+        "ep0_die7_bank4_real_IRQ_identity_count": true,
+        "ep0_die7_bank4_all_channels_and_local_state": true,
+        "ep0_die7_bank5_real_IRQ_identity_count": true,
+        "ep0_die7_bank5_all_channels_and_local_state": true,
+        "ep1_firmware_completed": true,
+        "ep1_die0_bank0_real_IRQ_identity_count": true,
+        "ep1_die0_bank0_all_channels_and_local_state": true,
+        "ep1_die0_bank1_real_IRQ_identity_count": true,
+        "ep1_die0_bank1_all_channels_and_local_state": true,
+        "ep1_die0_bank2_real_IRQ_identity_count": true,
+        "ep1_die0_bank2_all_channels_and_local_state": true,
+        "ep1_die0_bank3_real_IRQ_identity_count": true,
+        "ep1_die0_bank3_all_channels_and_local_state": true,
+        "ep1_die0_bank4_real_IRQ_identity_count": true,
+        "ep1_die0_bank4_all_channels_and_local_state": true,
+        "ep1_die0_bank5_real_IRQ_identity_count": true,
+        "ep1_die0_bank5_all_channels_and_local_state": true,
+        "ep1_die1_bank0_real_IRQ_identity_count": true,
+        "ep1_die1_bank0_all_channels_and_local_state": true,
+        "ep1_die1_bank1_real_IRQ_identity_count": true,
+        "ep1_die1_bank1_all_channels_and_local_state": true,
+        "ep1_die1_bank2_real_IRQ_identity_count": true,
+        "ep1_die1_bank2_all_channels_and_local_state": true,
+        "ep1_die1_bank3_real_IRQ_identity_count": true,
+        "ep1_die1_bank3_all_channels_and_local_state": true,
+        "ep1_die1_bank4_real_IRQ_identity_count": true,
+        "ep1_die1_bank4_all_channels_and_local_state": true,
+        "ep1_die1_bank5_real_IRQ_identity_count": true,
+        "ep1_die1_bank5_all_channels_and_local_state": true,
+        "ep1_die2_bank0_real_IRQ_identity_count": true,
+        "ep1_die2_bank0_all_channels_and_local_state": true,
+        "ep1_die2_bank1_real_IRQ_identity_count": true,
+        "ep1_die2_bank1_all_channels_and_local_state": true,
+        "ep1_die2_bank2_real_IRQ_identity_count": true,
+        "ep1_die2_bank2_all_channels_and_local_state": true,
+        "ep1_die2_bank3_real_IRQ_identity_count": true,
+        "ep1_die2_bank3_all_channels_and_local_state": true,
+        "ep1_die2_bank4_real_IRQ_identity_count": true,
+        "ep1_die2_bank4_all_channels_and_local_state": true,
+        "ep1_die2_bank5_real_IRQ_identity_count": true,
+        "ep1_die2_bank5_all_channels_and_local_state": true,
+        "ep1_die3_bank0_real_IRQ_identity_count": true,
+        "ep1_die3_bank0_all_channels_and_local_state": true,
+        "ep1_die3_bank1_real_IRQ_identity_count": true,
+        "ep1_die3_bank1_all_channels_and_local_state": true,
+        "ep1_die3_bank2_real_IRQ_identity_count": true,
+        "ep1_die3_bank2_all_channels_and_local_state": true,
+        "ep1_die3_bank3_real_IRQ_identity_count": true,
+        "ep1_die3_bank3_all_channels_and_local_state": true,
+        "ep1_die3_bank4_real_IRQ_identity_count": true,
+        "ep1_die3_bank4_all_channels_and_local_state": true,
+        "ep1_die3_bank5_real_IRQ_identity_count": true,
+        "ep1_die3_bank5_all_channels_and_local_state": true,
+        "ep1_die4_bank0_real_IRQ_identity_count": true,
+        "ep1_die4_bank0_all_channels_and_local_state": true,
+        "ep1_die4_bank1_real_IRQ_identity_count": true,
+        "ep1_die4_bank1_all_channels_and_local_state": true,
+        "ep1_die4_bank2_real_IRQ_identity_count": true,
+        "ep1_die4_bank2_all_channels_and_local_state": true,
+        "ep1_die4_bank3_real_IRQ_identity_count": true,
+        "ep1_die4_bank3_all_channels_and_local_state": true,
+        "ep1_die4_bank4_real_IRQ_identity_count": true,
+        "ep1_die4_bank4_all_channels_and_local_state": true,
+        "ep1_die4_bank5_real_IRQ_identity_count": true,
+        "ep1_die4_bank5_all_channels_and_local_state": true,
+        "ep1_die5_bank0_real_IRQ_identity_count": true,
+        "ep1_die5_bank0_all_channels_and_local_state": true,
+        "ep1_die5_bank1_real_IRQ_identity_count": true,
+        "ep1_die5_bank1_all_channels_and_local_state": true,
+        "ep1_die5_bank2_real_IRQ_identity_count": true,
+        "ep1_die5_bank2_all_channels_and_local_state": true,
+        "ep1_die5_bank3_real_IRQ_identity_count": true,
+        "ep1_die5_bank3_all_channels_and_local_state": true,
+        "ep1_die5_bank4_real_IRQ_identity_count": true,
+        "ep1_die5_bank4_all_channels_and_local_state": true,
+        "ep1_die5_bank5_real_IRQ_identity_count": true,
+        "ep1_die5_bank5_all_channels_and_local_state": true,
+        "ep1_die6_bank0_real_IRQ_identity_count": true,
+        "ep1_die6_bank0_all_channels_and_local_state": true,
+        "ep1_die6_bank1_real_IRQ_identity_count": true,
+        "ep1_die6_bank1_all_channels_and_local_state": true,
+        "ep1_die6_bank2_real_IRQ_identity_count": true,
+        "ep1_die6_bank2_all_channels_and_local_state": true,
+        "ep1_die6_bank3_real_IRQ_identity_count": true,
+        "ep1_die6_bank3_all_channels_and_local_state": true,
+        "ep1_die6_bank4_real_IRQ_identity_count": true,
+        "ep1_die6_bank4_all_channels_and_local_state": true,
+        "ep1_die6_bank5_real_IRQ_identity_count": true,
+        "ep1_die6_bank5_all_channels_and_local_state": true,
+        "ep1_die7_bank0_real_IRQ_identity_count": true,
+        "ep1_die7_bank0_all_channels_and_local_state": true,
+        "ep1_die7_bank1_real_IRQ_identity_count": true,
+        "ep1_die7_bank1_all_channels_and_local_state": true,
+        "ep1_die7_bank2_real_IRQ_identity_count": true,
+        "ep1_die7_bank2_all_channels_and_local_state": true,
+        "ep1_die7_bank3_real_IRQ_identity_count": true,
+        "ep1_die7_bank3_all_channels_and_local_state": true,
+        "ep1_die7_bank4_real_IRQ_identity_count": true,
+        "ep1_die7_bank4_all_channels_and_local_state": true,
+        "ep1_die7_bank5_real_IRQ_identity_count": true,
+        "ep1_die7_bank5_all_channels_and_local_state": true
+      },
+      "die_count": 8,
+      "elf_sha256": "37a5e3ac9587de4ba0240ec14e7c6d3c0dd1d4a99854bdfc989ce5be87658469",
+      "firmware_checks": 9032,
+      "records": [
+        {
+          "die": 0,
+          "bank": 0,
+          "hart": 1,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 0,
+          "bank": 1,
+          "hart": 2,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 0,
+          "bank": 2,
+          "hart": 16,
+          "interrupts": 51,
+          "channels": [
+            15,
+            15,
+            15,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 0,
+          "bank": 3,
+          "hart": 17,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 0,
+          "bank": 4,
+          "hart": 18,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 0,
+          "bank": 5,
+          "hart": 19,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 1,
+          "bank": 0,
+          "hart": 33,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 1,
+          "bank": 1,
+          "hart": 34,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 1,
+          "bank": 2,
+          "hart": 48,
+          "interrupts": 51,
+          "channels": [
+            15,
+            15,
+            15,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 1,
+          "bank": 3,
+          "hart": 49,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 1,
+          "bank": 4,
+          "hart": 50,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 1,
+          "bank": 5,
+          "hart": 51,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 2,
+          "bank": 0,
+          "hart": 65,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 2,
+          "bank": 1,
+          "hart": 66,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 2,
+          "bank": 2,
+          "hart": 80,
+          "interrupts": 51,
+          "channels": [
+            15,
+            15,
+            15,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 2,
+          "bank": 3,
+          "hart": 81,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 2,
+          "bank": 4,
+          "hart": 82,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 2,
+          "bank": 5,
+          "hart": 83,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 3,
+          "bank": 0,
+          "hart": 97,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 3,
+          "bank": 1,
+          "hart": 98,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 3,
+          "bank": 2,
+          "hart": 112,
+          "interrupts": 51,
+          "channels": [
+            15,
+            15,
+            15,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 3,
+          "bank": 3,
+          "hart": 113,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 3,
+          "bank": 4,
+          "hart": 114,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 3,
+          "bank": 5,
+          "hart": 115,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 4,
+          "bank": 0,
+          "hart": 129,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 4,
+          "bank": 1,
+          "hart": 130,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 4,
+          "bank": 2,
+          "hart": 144,
+          "interrupts": 51,
+          "channels": [
+            15,
+            15,
+            15,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 4,
+          "bank": 3,
+          "hart": 145,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 4,
+          "bank": 4,
+          "hart": 146,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 4,
+          "bank": 5,
+          "hart": 147,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 5,
+          "bank": 0,
+          "hart": 161,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 5,
+          "bank": 1,
+          "hart": 162,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 5,
+          "bank": 2,
+          "hart": 176,
+          "interrupts": 51,
+          "channels": [
+            15,
+            15,
+            15,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 5,
+          "bank": 3,
+          "hart": 177,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 5,
+          "bank": 4,
+          "hart": 178,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 5,
+          "bank": 5,
+          "hart": 179,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 6,
+          "bank": 0,
+          "hart": 193,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 6,
+          "bank": 1,
+          "hart": 194,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 6,
+          "bank": 2,
+          "hart": 208,
+          "interrupts": 51,
+          "channels": [
+            15,
+            15,
+            15,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 6,
+          "bank": 3,
+          "hart": 209,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 6,
+          "bank": 4,
+          "hart": 210,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 6,
+          "bank": 5,
+          "hart": 211,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 7,
+          "bank": 0,
+          "hart": 225,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 7,
+          "bank": 1,
+          "hart": 226,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 7,
+          "bank": 2,
+          "hart": 240,
+          "interrupts": 51,
+          "channels": [
+            15,
+            15,
+            15,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 7,
+          "bank": 3,
+          "hart": 241,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 7,
+          "bank": 4,
+          "hart": 242,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "die": 7,
+          "bank": 5,
+          "hart": 243,
+          "interrupts": 30,
+          "channels": [
+            8,
+            8,
+            8,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  },
+  "spike_sha256": "de9d3651dcb6d6732368e445b2cd0fec371f43021b35f864200ec9090a015a69",
+  "qemu_sha256": "1560dddd6aeb0bdc8b2d10204a4661322191aa1749b6f9d05e0e5ec54a932d52",
+  "source_sha256": {
+    "runtime/mailbox.c": "2dee5b24778b32d0d3ae6ba7bb4726a65722d74e4af76312bb46de1036efda4e",
+    "runtime/mailbox.S": "08c04eb921f956afbb27e88e966b738a21df16a9c6d70a9064d92a2398684f1e",
+    "run_mailbox.py": "2ca812918a8a9b0708a418831342de47da196d73115f4c4420a93bb611321f32",
+    "apply_mailbox_adapter.py": "1852679cc2cd2a4edb730ae33690edef63a7f98a32bcb144669fef32e07422e5",
+    "spike_mailbox_mmio.h": "e0067f6b35661bba91768239a142544fbf66df7afd941cb2b64ffa749f33d524"
+  }
+}

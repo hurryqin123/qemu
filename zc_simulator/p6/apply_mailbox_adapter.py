@@ -19,6 +19,7 @@ def digest(data):
 
 def generate(baselines):
     files = dict(baselines)
+    native = 'ZC_P1_MAILBOX_FD' in files['riscv/mbox.cc']
 
     def replace(name, old, new):
         if files[name].count(old) != 1:
@@ -43,12 +44,12 @@ def generate(baselines):
             '                          unsigned channel);')
     replace('riscv/mbox.cc', '#include "simif.h"',
             '#include "simif.h"\n#include "sm_dispatch.h"')
-    replace('riscv/mbox.cc', 'mailbox_t::mailbox_t(simif_t *sim) : sim(sim) {}', '''mailbox_t::mailbox_t(simif_t *sim) : sim(sim) {
+    constructor = '''mailbox_t::mailbox_t(simif_t *sim) : sim(sim) {
   if (p6_dispatch_v2_enabled)
     p6_banks.resize(sim->get_cfg().chip_num * sim->get_cfg().die_num *
                     SM_MAILBOX_BANKS);
-}
-
+'''
+    bankset = '''
 mailbox_t::mailbox_bank_t *mailbox_t::bankset(unsigned chip, unsigned die) {
   if (!p6_dispatch_v2_enabled)
     return chip == 0 && die == 0 ? banks : nullptr;
@@ -56,7 +57,18 @@ mailbox_t::mailbox_bank_t *mailbox_t::bankset(unsigned chip, unsigned die) {
     return nullptr;
   return p6_banks.data() +
          (chip * sim->get_cfg().die_num + die) * SM_MAILBOX_BANKS;
-}''')
+}'''
+    if native:
+        # Preserve the native single-die shared mailbox; P6 owns separate banks.
+        replace('riscv/mbox.cc', 'mailbox_t::mailbox_t(simif_t *sim) : sim(sim) {',
+                constructor + '  if (p6_dispatch_v2_enabled) return;')
+        files['riscv/mbox.cc'] += '\n' + bankset + '\n'
+        replace('riscv/mbox.cc', 'void mailbox_t::tick(reg_t cycles) {',
+                'void mailbox_t::tick(reg_t cycles) {\n'
+                '  const unsigned chip = 0, die = 0;')
+    else:
+        replace('riscv/mbox.cc', 'mailbox_t::mailbox_t(simif_t *sim) : sim(sim) {}',
+                constructor + '}\n' + bankset)
     replace('riscv/mbox.cc',
             'bool mailbox_t::load(reg_t addr, size_t len, uint8_t *bytes) {',
             '''bool mailbox_t::load(reg_t addr, size_t len, uint8_t *bytes) {
@@ -97,7 +109,16 @@ bool mailbox_t::store_die(unsigned chip, unsigned die, reg_t addr, size_t len,
             '                                    unsigned channel) {')
     replace('riscv/mbox.cc', 'sim->get_cfg().trans_hartid(0, 0, target_core_ids[bank]);',
             'sim->get_cfg().trans_hartid(chip, die, target_core_ids[bank]);')
-    replace('riscv/mbox.cc', '  const bool asserted = (banks[bank].intstatus & (1u << channel)) != 0 &&\n'
+    if native:
+        replace('riscv/mbox.cc', '  const uint32_t pending =',
+                '  auto *selected = bankset(chip, die);\n'
+                '  if (!selected) return;\n  const uint32_t pending =')
+        # The shared branch remains byte-for-byte native; local banks are per die.
+        files['riscv/mbox.cc'] = files['riscv/mbox.cc'].replace(
+            ': banks[bank].intstatus;', ': selected[bank].intstatus;').replace(
+            ': banks[bank].inten;', ': selected[bank].inten;')
+    else:
+        replace('riscv/mbox.cc', '  const bool asserted = (banks[bank].intstatus & (1u << channel)) != 0 &&\n'
             '                        (banks[bank].inten & (1u << channel)) != 0;',
             '  auto *selected = bankset(chip, die);\n'
             '  if (!selected)\n    return;\n'

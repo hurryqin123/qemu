@@ -15,13 +15,15 @@ def digest(data):
 
 def generate(files):
     files = dict(files)
+    native = 'ZC_P1_MAILBOX_FD' in files['riscv/mbox.cc']
     def replace(name, old, new):
         if files[name].count(old) != 1:
             raise ValueError('hardware baseline mismatch: ' + name + ': ' + old)
         files[name] = files[name].replace(old, new)
     replace('riscv/devices.h', '  reg_t size() override { return SM_MAILBOX_SIZE; }',
             '  reg_t size() override { return SM_MAILBOX_SIZE; }\n'
-            '  void tick(reg_t ticks) override;\n'
+            + ('  void p6_native_tick(reg_t ticks);\n' if native else
+               '  void tick(reg_t ticks) override;\n') +
             '  uint32_t p6_seen[8]{};\n'
             '  uint32_t p6_irq_seen = 0;')
     replace('riscv/mbox.cc', '#include "sm_dispatch.h"',
@@ -59,6 +61,12 @@ void mailbox_t::tick(reg_t) {
   }
 }
 '''
+    if native:
+        replace('riscv/mbox.cc', 'void mailbox_t::tick(reg_t cycles) {',
+                'void mailbox_t::p6_native_tick(reg_t cycles) {')
+        helper = helper.replace('void mailbox_t::tick(reg_t) {',
+            'void mailbox_t::tick(reg_t cycles) {\n'
+            '  if (!p6_dispatch_v2_enabled) { p6_native_tick(cycles); return; }')
     files['riscv/mbox.cc'] += helper
     for op, typ, write in [('load', 'uint8_t *', 'false'), ('store', 'const uint8_t *', 'true')]:
         sig = (f'bool mailbox_t::{op}_die(unsigned chip, unsigned die, reg_t addr, size_t len,')
@@ -84,6 +92,11 @@ void mailbox_t::tick(reg_t) {
     unsigned off = P6P_MAILBOX + (chip * 4 + die) * P6P_DIE_SIZE + bank * 0x68;
     asserted = (p6p_get(p, off) & p6p_get(p, off + 4) & (1u << channel)) != 0;
   }'''
+    if native:
+        old = '  const bool asserted = (pending & enabled & (1u << channel)) != 0;'
+        new = new.replace('bool asserted = (selected[bank].intstatus & (1u << channel)) != 0 &&\n'
+                          '                  (selected[bank].inten & (1u << channel)) != 0;',
+                          'bool asserted = (pending & enabled & (1u << channel)) != 0;')
     replace('riscv/mbox.cc', old, new)
     replace('riscv/sim.cc', '#include "smart.h"',
             '#include "smart.h"\n#include "sm_dispatch.h"\n#include "spike_hardware_proxy.h"')

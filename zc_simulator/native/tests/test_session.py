@@ -37,6 +37,9 @@ class NativeSessionTest(unittest.TestCase):
                        '--pcie-log', str(work / 'interaction.log'),
                        '--isa=rv64imafdcv_zvl512b_zve32d_zfh_zvfh_zfbfmin_zvfbfmin_zba_zbb_zbs_zicond',
                        '--runtime-func', str((BUNDLE / 'images/firmware.riscv').resolve()), '-cfg', str(cfg)]
+            if os.environ.get('ZC_NATIVE_SYSTEM_CONFIG'):
+                command.insert(1, '--cfg-file=' + str(Path(
+                    os.environ['ZC_NATIVE_SYSTEM_CONFIG']).resolve()))
             with (work / 'console.log').open('wb') as out:
                 proc = subprocess.Popen(command, stdout=out, stderr=out)
                 try:

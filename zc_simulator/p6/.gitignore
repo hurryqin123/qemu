@@ -1,3 +1,4 @@
 /build/
 /evidence/
 /runs/
+!/patches/*.patch

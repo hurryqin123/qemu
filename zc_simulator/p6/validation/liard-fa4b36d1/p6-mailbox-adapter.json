@@ -1,0 +1,15 @@
+{
+  "scope": "local-P6-dispatch-v2-per-die-mailbox",
+  "base_source": {
+    "source": "/data/simulator/seal/sim_bak/simulator",
+    "commit": "fa4b36d1235b589d01e2cc08c090bb09c0b88a9c",
+    "archive_sha256": "7f4318d0aafe0d8795ce8278a5cda77288c0aaae27201efe24ac08590d6596be"
+  },
+  "installed_sha256": {
+    "riscv/devices.h": "f9b458a3fa760e999eabbf0011da284267c22e31223648fe3a8ccca492e1139f",
+    "riscv/mbox.cc": "390fc778b838dd32ebc3c71cdfe7ac90200de1a5829fc63b36b4e6ca3c7d833d",
+    "riscv/mmu.cc": "0f67276db37d5b3cda92ded0f1f59dfed6a82b73ea9bf312d5cc63a0ab91f2c9",
+    "riscv/spike_mailbox_mmio.h": "e0067f6b35661bba91768239a142544fbf66df7afd941cb2b64ffa749f33d524"
+  },
+  "installer_sha256": "1852679cc2cd2a4edb730ae33690edef63a7f98a32bcb144669fef32e07422e5"
+}

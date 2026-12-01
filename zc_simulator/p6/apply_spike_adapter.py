@@ -11,6 +11,7 @@ HERE = Path(__file__).resolve().parent
 
 def patch_spike(text):
     """Generate the adapter from a clean baseline without filesystem writes."""
+    native = 'make_mems(const std::vector<mem_cfg_t> &layout, int ddr0_fd, int ddr1_fd)' in text
     replacements = [
         ('#include <vector>\n', '#include <vector>\n#include "spike_shared_memory.h"\n'),
         ('new mem_t(cfg.get_size())', 'p6_make_memory(cfg)'),
@@ -19,8 +20,10 @@ def patch_spike(text):
         ('  option_parser_t parser;',
          '  option_parser_t parser;\n'
          '  parser.option(0, "p6-shared-ddr", 1, p6_add_shared_region);'),
-        ('      make_mems(cfg.mem_layout);',
-         '      (p6_validate_shared_regions(cfg), make_mems(cfg.mem_layout));'),
+        (('      make_mems(cfg.mem_layout, ddr0_fd, ddr1_fd);' if native else
+          '      make_mems(cfg.mem_layout);'),
+         ('      (p6_validate_shared_regions(cfg), make_mems(cfg.mem_layout, ddr0_fd, ddr1_fd));'
+          if native else '      (p6_validate_shared_regions(cfg), make_mems(cfg.mem_layout));')),
     ])
     for old, new in replacements:
         if text.count(old) != 1:

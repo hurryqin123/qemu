@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "checks": {
+    "initial_edit_rejected_without_mutation": true,
+    "fresh_install_matches_built_sources": true,
+    "reapply_reproducible": true,
+    "reapply_preserves_edits_riscv/devices.h": true,
+    "reapply_preserves_edits_riscv/mbox.cc": true,
+    "reapply_preserves_edits_riscv/mmu.cc": true,
+    "reapply_preserves_edits_riscv/sim.cc": true,
+    "reapply_preserves_edits_riscv/spike_mailbox_mmio.h": true,
+    "reapply_preserves_edits_riscv/spike_hardware_proxy.h": true,
+    "reapply_preserves_edits_riscv/zc-p6-peripheral.h": true,
+    "older_layer_cannot_overwrite_apply_dispatch_adapter": true,
+    "older_layer_cannot_overwrite_apply_pcie_adapter": true,
+    "older_layer_cannot_overwrite_apply_mailbox_adapter": true,
+    "older_layer_cannot_overwrite_apply_legacy_completion": true
+  }
+}

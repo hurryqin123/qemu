@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import subprocess
 
+from model_paths import SIMULATOR_REVISION
+
 REPO = Path(__file__).resolve().parents[2]
 
 
@@ -78,8 +80,8 @@ def record_build(work, returncode):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--simulator', type=Path, required=True)
-    ap.add_argument('--revision', default='main',
-                    help='Simulator commit/ref to archive (default: main); ignores worktree edits')
+    ap.add_argument('--revision', default=SIMULATOR_REVISION,
+                    help='Simulator commit/ref to archive (default: pinned P6 baseline); ignores worktree edits')
     ap.add_argument('--work', type=Path, required=True, help='New isolated build directory')
     ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('--configure-arg', action='append', default=[])

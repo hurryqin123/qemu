@@ -1,0 +1,25 @@
+{
+  "base": "fa4b36d1235b589d01e2cc08c090bb09c0b88a9c",
+  "branch": "p6/qemu-liard-fa4b36d1",
+  "commit": "b151b492654e9a553482d03e68c32f45601a93d0",
+  "files": [
+    "riscv-isa-sim/riscv/devices.h",
+    "riscv-isa-sim/riscv/mbox.cc",
+    "riscv-isa-sim/riscv/mmu.cc",
+    "riscv-isa-sim/riscv/processor.cc",
+    "riscv-isa-sim/riscv/sim.cc",
+    "riscv-isa-sim/riscv/spike_hardware_proxy.h",
+    "riscv-isa-sim/riscv/spike_legacy_completion.h",
+    "riscv-isa-sim/riscv/spike_mailbox_mmio.h",
+    "riscv-isa-sim/riscv/zc-p6-peripheral.h",
+    "riscv-isa-sim/smart/p6_dispatch_abi.h",
+    "riscv-isa-sim/smart/sm_dispatch.cc",
+    "riscv-isa-sim/smart/sm_dispatch.h",
+    "riscv-isa-sim/smart/spike_dispatch_v2.inc",
+    "riscv-isa-sim/spike_main/spike.cc",
+    "riscv-isa-sim/spike_main/spike_pcie_proxy.h",
+    "riscv-isa-sim/spike_main/spike_shared_memory.h"
+  ],
+  "patch": "/data/simulator/qemu/zc_simulator/p6/patches/0001-p6-liard.patch",
+  "patch_sha256": "68f2b5af8858b8ca5e76294345bb0d93077881983bcb4426f362e69b22bce501"
+}

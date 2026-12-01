@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "checks": {
+    "native_protocol_lifecycle": true
+  },
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "zc_simulator/native/tests",
+    "-p",
+    "test_session.py",
+    "-v"
+  ],
+  "spike": "/data/simulator/qemu/zc_simulator/p6/build/liard-fa4b36d1/objects/spike",
+  "system_config": "/data/simulator/qemu/zc_simulator/p6/build/liard-fa4b36d1/source/riscv-isa-sim/smart/sm_system.cfg",
+  "log": "test_protocol_lifecycle (test_session.NativeSessionTest) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.454s\n\nOK\n"
+}

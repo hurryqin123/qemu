@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "checks": {
+    "initial_local_edit_rejected_before_spike_write": true,
+    "fresh_install_matches_incremental_build": true,
+    "reapply_is_reproducible": true,
+    "reapply_local_edit_rejected_without_mutation": true,
+    "4die-valid": true,
+    "4die-wrong_die_bw": true,
+    "4die-wrong_hart_bw": true,
+    "4die-wrong_chip_count": true,
+    "4die-wrong_die_count": true,
+    "8die-valid": true,
+    "8die-wrong_die_bw": true,
+    "8die-wrong_hart_bw": true,
+    "8die-wrong_chip_count": true,
+    "8die-wrong_die_count": true,
+    "runtime_off": true,
+    "global_off": true,
+    "legacy_24_core_completion_baseline": true,
+    "legacy_24_core_completion_p6_no_flag": true
+  },
+  "spike_sha256": "de9d3651dcb6d6732368e445b2cd0fec371f43021b35f864200ec9090a015a69",
+  "source_sha256": {
+    "run_dispatch_adapter.py": "25cd94bd2df4a9aba497e0e7e36a025de0f8c8d67638887dc71b1571355ae7f9",
+    "apply_dispatch_adapter.py": "ca285a478f58aa95f479eaae90b517a0f62d1096dccf3613a0c3bda0ca373311",
+    "apply_spike_adapter.py": "1d84b0a71e965fda15b83b3f0d1d318e87aee8a639754f0705f4edec00d408bd",
+    "runtime/legacy_dispatch.S": "33b61dc4f645acdfe25d3962f733ae15adb1cd8d10a360d30419a079bce2fe88"
+  },
+  "legacy_elf_sha256": "15366c1d18741922a7ef001b1f76ae27f8edb53134cfe676473f650cdef4e6ae",
+  "legacy_baseline_spike_sha256": "f361726576939b9e46c04ad53ce17cec2f717d96bf23b143682dcb5bbf0ce2b0",
+  "legacy_p6_no_flag_spike_sha256": "de9d3651dcb6d6732368e445b2cd0fec371f43021b35f864200ec9090a015a69"
+}

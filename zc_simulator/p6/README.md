@@ -10,7 +10,7 @@ Git 迁移、P6 前基线标签与可复现构建记录见 [Git 维护与版本�
 
 P6 逐笔访问追踪可在桌面或终端 B 加 `--access-trace`，默认关闭，写入本次 `qemu.log`；覆盖 BAR、HDMA、DBI 和 NPU 跨卡代理的地址链与结果，见[日志使用说明](P6软件调试使用指南.md#逐笔-bar--dma--跨卡访问追踪)和[第十六批记录](第十六批逐笔访问日志验证.md)。
 
-当前 P6 默认 Spike 基于 simulator `main` 的固定提交 `42ad36622c316875d81fd10b6fdc2921beb72e35`，源码与二进制位于 `build/main-42ad3662`；默认路径集中在 `model_paths.py`，客户启动命令不变。旧 `build/shared-ddr-final` 保留为历史版本。完整构建、源码差异和本轮回归见[第十七批 main 基线对齐](第十七批main基线对齐验证.md)。
+当前 P6 默认 Spike 基于 simulator `liard_qemu_pcie` 的固定提交 `fa4b36d1235b589d01e2cc08c090bb09c0b88a9c`（已包含 main 合并），源码与二进制位于 `build/liard-fa4b36d1`；默认路径集中在 `model_paths.py`，客户启动命令不变。原 main 构建保留为历史版本。合入软件分支的方法、构建与本轮回归见[第十八批 liard 基线对齐](第十八批liard基线对齐验证.md)。
 
 详细设计见 [单卡双EP多die开发方案](单卡双EP多die开发方案.md)，硬件拓扑依据为 [单卡die级互联.pdf](../单卡die级互联.pdf) 第 3 页（四 die）和第 2 页（八 die）。
 
@@ -30,12 +30,12 @@ python3 -m unittest discover -s zc_simulator/p6 -p 'test_*.py' -v
 python3 zc_simulator/p6/run_memory.py
 ```
 
-固定源码独立构建（`--work` 必须不存在；默认取 simulator 的 `main` 提交，并按该提交的 gitlink 提取 `smart_model`，不包含工作区修改或未跟踪文件）：
+固定源码独立构建（`--work` 必须不存在；默认取 `model_paths.py` 固定的 liard 提交，并按该提交的 gitlink 提取 `smart_model`，不包含工作区修改或未跟踪文件）：
 
 ```bash
 python3 zc_simulator/p6/build_source.py \
   --simulator /data/simulator/seal/sim_bak/simulator \
-  --revision main --work zc_simulator/p6/build/my-baseline --jobs 4
+  --revision fa4b36d1235b589d01e2cc08c090bb09c0b88a9c --work zc_simulator/p6/build/my-baseline --jobs 4
 python3 zc_simulator/p6/run_model_topology.py \
   --spike zc_simulator/p6/build/my-baseline/objects/spike \
   --system-config zc_simulator/p6/build/my-baseline/source/riscv-isa-sim/smart/sm_system.cfg
@@ -74,13 +74,13 @@ python3 zc_simulator/p6/run_session_protocol.py
 
 ```bash
 python3 zc_simulator/p6/run_dispatch.py \
-  --spike zc_simulator/p6/build/main-42ad3662/objects/spike \
-  --system-config zc_simulator/p6/build/main-42ad3662/source/riscv-isa-sim/smart/sm_system.cfg
+  --spike zc_simulator/p6/build/liard-fa4b36d1/objects/spike \
+  --system-config zc_simulator/p6/build/liard-fa4b36d1/source/riscv-isa-sim/smart/sm_system.cfg
 python3 zc_simulator/p6/run_dispatch_session.py \
-  --spike zc_simulator/p6/build/main-42ad3662/objects/spike \
-  --system-config zc_simulator/p6/build/main-42ad3662/source/riscv-isa-sim/smart/sm_system.cfg
+  --spike zc_simulator/p6/build/liard-fa4b36d1/objects/spike \
+  --system-config zc_simulator/p6/build/liard-fa4b36d1/source/riscv-isa-sim/smart/sm_system.cfg
 python3 zc_simulator/p6/run_dispatch_adapter.py \
-  --work zc_simulator/p6/build/main-42ad3662
+  --work zc_simulator/p6/build/liard-fa4b36d1
 ```
 
 从原始固定提交新建第四批构建时，给 `build_source.py` 同时加 `--p6-shared-ddr --p6-dispatch-v2`。已有共享 DDR 快照可先运行 `apply_dispatch_adapter.py --work <快照目录>`，再在其 `objects` 内执行 `make -j8 spike`。适配器验证归档摘要和文件基线，拒绝覆盖额外本地修改。只有安装适配器且运行 Spike 时传入 `--p6-dispatch-v2` 才切换到新 ABI；监督服务对应参数是 `--dispatch-v2`，默认关闭。
@@ -91,8 +91,8 @@ python3 zc_simulator/p6/run_dispatch_adapter.py \
 
 ```bash
 python3 zc_simulator/p6/run_host_tasks.py \
-  --spike zc_simulator/p6/build/main-42ad3662/objects/spike \
-  --system-config zc_simulator/p6/build/main-42ad3662/source/riscv-isa-sim/smart/sm_system.cfg
+  --spike zc_simulator/p6/build/liard-fa4b36d1/objects/spike \
+  --system-config zc_simulator/p6/build/liard-fa4b36d1/source/riscv-isa-sim/smart/sm_system.cfg
 python3 zc_simulator/p6/run_host_task_protocol.py
 ```
 
@@ -102,8 +102,8 @@ python3 zc_simulator/p6/run_host_task_protocol.py
 
 ```bash
 python3 zc_simulator/p6/run_host_tasks.py --dma-cp \
-  --spike zc_simulator/p6/build/main-42ad3662/objects/spike \
-  --system-config zc_simulator/p6/build/main-42ad3662/source/riscv-isa-sim/smart/sm_system.cfg
+  --spike zc_simulator/p6/build/liard-fa4b36d1/objects/spike \
+  --system-config zc_simulator/p6/build/liard-fa4b36d1/source/riscv-isa-sim/smart/sm_system.cfg
 ```
 
 新增 `opcode=2`，只选 NPU 槽位，source/destination 和字节数均为 32 字节对齐，新固件 CP 任务支持 `words=8..0xfffffff8` 且是 8 的倍数，仍须整笔落入有效地址映射（旧固件按其能力处理），seed 必须为 0。每个 NPU 构造描述符并执行自定义 CP 指令和增强 fence；同一固件保留 XOR32。编码、描述符、global 地址和验证证据见[第六批记录](第六批NPU-CP跨die搬运验证.md)。
@@ -153,8 +153,8 @@ python3 zc_simulator/p6/p6_cluster.py start --task-mailbox
 python3 zc_simulator/p6/p6_cluster.py copy --card 0 --peer 7 --die 7 --size 544
 python3 zc_simulator/p6/p6_cluster.py stop
 python3 zc_simulator/p6/run_host_tasks.py --dma-cp --task-mailbox \
-  --spike zc_simulator/p6/build/main-42ad3662/objects/spike \
-  --system-config zc_simulator/p6/build/main-42ad3662/source/riscv-isa-sim/smart/sm_system.cfg
+  --spike zc_simulator/p6/build/liard-fa4b36d1/objects/spike \
+  --system-config zc_simulator/p6/build/liard-fa4b36d1/source/riscv-isa-sim/smart/sm_system.cfg
 ```
 
 该模式由本地 MCU0 接收 CP 完成 IRQ，汇总 NPU 槽位后再由管理核回收 dispatcher；默认关闭，去掉 `--task-mailbox` 即回到原路径。双 EP、复位/FLR、超时恢复、跨卡 CP 和 Linux 回归见[第十二批记录](第十二批Host任务CP通知接入.md)及 [task-notify-results.json](evidence/task-notify-results.json)。
