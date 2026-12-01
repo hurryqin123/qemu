@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "checks": {
+    "demo_queue_off": true,
+    "valid_data_guards": true,
+    "valid_actual_egress": true,
+    "valid_epoch_recovered": true,
+    "no_outbound_session_failed": true,
+    "no_outbound_no_false_completion": true,
+    "no_outbound_destination_untouched": true,
+    "no_outbound_epoch_recovered": true,
+    "outbound_limit_session_failed": true,
+    "outbound_limit_no_false_completion": true,
+    "outbound_limit_only_valid_prefix": true,
+    "outbound_limit_epoch_recovered": true,
+    "inbound_limit_session_failed": true,
+    "inbound_limit_no_false_completion": true,
+    "inbound_limit_only_valid_prefix": true,
+    "inbound_limit_epoch_recovered": true,
+    "source_busmaster_off_session_failed": true,
+    "source_busmaster_off_no_false_completion": true,
+    "source_busmaster_off_destination_untouched": true,
+    "source_busmaster_off_epoch_recovered": true,
+    "destination_memory_off_session_failed": true,
+    "destination_memory_off_no_false_completion": true,
+    "destination_memory_off_destination_untouched": true,
+    "destination_memory_off_epoch_recovered": true,
+    "card0_transport_ready_without_firmware_word": true,
+    "card1_transport_ready_without_firmware_word": true
+  }
+}

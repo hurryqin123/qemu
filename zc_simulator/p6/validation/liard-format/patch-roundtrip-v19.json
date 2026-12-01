@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "checks": {
+    "two_commit_patch_series": true,
+    "patch_series_tree_matches_integration_branch": true
+  },
+  "tree": "350722b0bde81928360e0547df70f9e904bbaeba"
+}

@@ -1,0 +1,46 @@
+{
+  "scope": "local-P6-hardware-register-transport",
+  "base_source": {
+    "source": "/data/simulator/seal/sim_bak/simulator",
+    "commit": "fa4b36d1235b589d01e2cc08c090bb09c0b88a9c",
+    "archive_sha256": "7f4318d0aafe0d8795ce8278a5cda77288c0aaae27201efe24ac08590d6596be"
+  },
+  "baseline_sha256": {
+    "riscv/devices.h": "f9b458a3fa760e999eabbf0011da284267c22e31223648fe3a8ccca492e1139f",
+    "riscv/mbox.cc": "390fc778b838dd32ebc3c71cdfe7ac90200de1a5829fc63b36b4e6ca3c7d833d",
+    "riscv/mmu.cc": "e0edefe458a696df453d8dae6d32c726b3c944d511641f6b9d32a88b60448278",
+    "riscv/sim.cc": "ac7470918e0486a17c2b95bf71dfab29faeaa05ea71cb05ec6167b34f12ba475",
+    "riscv/spike_mailbox_mmio.h": "e0067f6b35661bba91768239a142544fbf66df7afd941cb2b64ffa749f33d524",
+    "smart/sm_dispatch.h": "8ffbfef26a26fb41fa94ddc4fb5a11ec41431d299dc489fdf7f67d88ab9356ad",
+    "smart/sm_dispatch.cc": "2dea3d20c26427f298e3a46e66bb79cca82f9a47fc4b79dfecb856e24901d8dd",
+    "spike_main/spike.cc": "d6d425b3a2a34fadc3545fa3e385858b4fce42547dbfd565e4ae60377ba78cbf",
+    "smart/p6_dispatch_abi.h": "d15706572a7046d342c448ed6e4d8dfe0855364decaf2e68c199cecaf108dad8",
+    "smart/spike_dispatch_v2.inc": "4103f5c1c547006b8bf70696deda9341b03faed011c0fdacbb12893124b616b0",
+    "spike_main/spike_pcie_proxy.h": "b9207b736ce1836ba0569fc42ffb305a1d3fc4ce9a4347ebc2f1c92b5a3ca9ed",
+    "riscv/spike_legacy_completion.h": "64ce0cd268452de44cb1a37048763387ffe9fa72d5a50cbcfcb564fdea6d8277",
+    "riscv/processor.cc": "b8d825f96d52cd5989d0911921e591574dfde8418659fa4f629c65c2bb1e08c3",
+    "spike_main/spike_shared_memory.h": "3eae156ee4b1185d9fb7f07d0238899c1b0c4230725c228b782cc539a6112c2f"
+  },
+  "installed_sha256": {
+    "riscv/devices.h": "912dbf2003e1fb090be5ec97506ee535b448dce76fcf2c29a1deedabbe4e38e1",
+    "riscv/mbox.cc": "0fc06210e0ca4c3c843653b3c8a4eb86f8791b62116dc0220c286c22414b9d68",
+    "riscv/mmu.cc": "eba89289ebe82d02c6955bd0a09e3fd1df3edabc24a3ab1a1ec3e9801929c983",
+    "riscv/sim.cc": "5df33d193f2b454cc7333fce031d1ef2727370b5a5890c4718e256ae7d267692",
+    "riscv/spike_mailbox_mmio.h": "012936689395e7c124498eebb8cc25bdff82aa7030cfea6791d0134a82e81ece",
+    "smart/sm_dispatch.h": "8ffbfef26a26fb41fa94ddc4fb5a11ec41431d299dc489fdf7f67d88ab9356ad",
+    "smart/sm_dispatch.cc": "5496c19a9383e231b791120b313b6c65b7e90ec77bb836e4dcfce3eca18665b1",
+    "spike_main/spike.cc": "92d377340711f1caf0567d6bcb87d9daea4bdc0e24a73547b74018b484a7d86a",
+    "smart/p6_dispatch_abi.h": "2d9ce543ea4d77aceb5dc56c7e67199146ecca3a3508ed5734830654a1d994ff",
+    "smart/spike_dispatch_v2.inc": "4103f5c1c547006b8bf70696deda9341b03faed011c0fdacbb12893124b616b0",
+    "spike_main/spike_pcie_proxy.h": "bcf96c66dfdd03360a659ddbe7abf5bc32108097109bd00b9385a86d45eec419",
+    "riscv/spike_legacy_completion.h": "ad4e01e1ed23217e3ef83c71153cc9d17473a22e4b5baa5f505f12e8c907ba08",
+    "riscv/processor.cc": "b8d825f96d52cd5989d0911921e591574dfde8418659fa4f629c65c2bb1e08c3",
+    "spike_main/spike_shared_memory.h": "4cc31cf1aca91ae8118f4e9fe1c78e8a00644acdc12d0faabe14c1d83d46c85c",
+    "riscv/spike_hardware_proxy.h": "fb0b907a09a0dcab200f80a7c7e33f90e09a35733d72ec269c1eabf8a4a52b7a",
+    "riscv/zc-p6-peripheral.h": "8db67d3fb5449a637a7e70d961e75b203b2063bed461760d17edf0f83f88061b"
+  },
+  "installer_sha256": "78cabb4c75fcd351bee538382fa5ea052de46c4ebaac775f66862a60189fe682",
+  "formatter_sha256": "6ef719a86585682e6620606db1211d44d606d299730f6411cc8105674f5004d9",
+  "clang_format_version": "Ubuntu clang-format version 14.0.0-1ubuntu1.1",
+  "clang_format_config_sha256": "aad68e013607e319a1608b6c39ab19db5a2eae84b2be688513cd034d0d926e14"
+}

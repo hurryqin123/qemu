@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "checks": {
+    "native-format-v19_1": true
+  },
+  "log": "test_protocol_lifecycle (test_session.NativeSessionTest) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.454s\n\nOK\n"
+}

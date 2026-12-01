@@ -1,0 +1,17 @@
+{
+  "scope": "local-P6-opt-in-dispatch-v2",
+  "base_source": {
+    "source": "/data/simulator/seal/sim_bak/simulator",
+    "commit": "fa4b36d1235b589d01e2cc08c090bb09c0b88a9c",
+    "archive_sha256": "7f4318d0aafe0d8795ce8278a5cda77288c0aaae27201efe24ac08590d6596be"
+  },
+  "installed_sha256": {
+    "smart/sm_dispatch.h": "8ffbfef26a26fb41fa94ddc4fb5a11ec41431d299dc489fdf7f67d88ab9356ad",
+    "smart/sm_dispatch.cc": "2dea3d20c26427f298e3a46e66bb79cca82f9a47fc4b79dfecb856e24901d8dd",
+    "riscv/mmu.cc": "fe6070bca67c981352d829093f773fc5660a13bbf8c8e69ca774d499a35f73ee",
+    "spike_main/spike.cc": "b18ddc3247a812e51de3a712cbca4b0afb8605865d9de78c2a1f64257aaebe5b",
+    "smart/p6_dispatch_abi.h": "d15706572a7046d342c448ed6e4d8dfe0855364decaf2e68c199cecaf108dad8",
+    "smart/spike_dispatch_v2.inc": "4103f5c1c547006b8bf70696deda9341b03faed011c0fdacbb12893124b616b0"
+  },
+  "installer_sha256": "ca285a478f58aa95f479eaae90b517a0f62d1096dccf3613a0c3bda0ca373311"
+}

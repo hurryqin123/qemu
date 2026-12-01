@@ -23,8 +23,8 @@ def digest(path):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--validation-index', type=Path, default=HERE / 'evidence/liard-results.json')
-    ap.add_argument('--output', type=Path, default=HERE / 'evidence/customer-static-v18.json')
+    ap.add_argument('--validation-index', type=Path, default=HERE / 'evidence/format-results.json')
+    ap.add_argument('--output', type=Path, default=HERE / 'evidence/customer-static-v19.json')
     args = ap.parse_args()
     report = dict(passed=False, checks={}, files={})
     checks = report['checks']
@@ -80,13 +80,12 @@ def main():
             digest(BUILD / name) == expected for name, expected in build['files'].items())
         report['isolated_spike_sha256'] = digest(BUILD / 'objects/spike')
         # Last adapter owns layered files; earlier inputs remain documented.
-        installed = {}
+        installed = {'spike_main/spike_shared_memory.h': json.loads(
+            (BUILD / 'p6-adapter.json').read_text())['header_sha256']}
         for name in ('p6-dispatch-adapter.json', 'p6-pcie-adapter.json',
                      'p6-mailbox-adapter.json', 'p6-legacy-completion-adapter.json',
                      'p6-hardware-adapter.json'):
             installed.update(json.loads((BUILD / name).read_text())['installed_sha256'])
-        installed['spike_main/spike_shared_memory.h'] = json.loads(
-            (BUILD / 'p6-adapter.json').read_text())['header_sha256']
         checks['all_current_adapter_sources_match'] = all(
             digest(BUILD / 'source/riscv-isa-sim' / name) == expected
             for name, expected in installed.items())

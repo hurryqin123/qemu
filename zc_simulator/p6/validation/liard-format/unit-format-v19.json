@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "checks": {
+    "unit-format-v19_1": true,
+    "unit-format-v19_2": true,
+    "unit-format-v19_3": true,
+    "unit-format-v19_4": true,
+    "unit-format-v19_5": true,
+    "unit-format-v19_6": true,
+    "unit-format-v19_7": true,
+    "unit-format-v19_8": true,
+    "unit-format-v19_9": true,
+    "unit-format-v19_10": true,
+    "unit-format-v19_11": true,
+    "unit-format-v19_12": true,
+    "unit-format-v19_13": true,
+    "unit-format-v19_14": true
+  },
+  "log": "test_bad_configs_and_reserved_or_missing_memory (test_boot_config.BootTest) ... ok\ntest_load_and_export_with_original_output_order (test_boot_config.BootTest) ... ok\ntest_overlapping_images_rejected_before_write (test_boot_config.BootTest) ... ok\ntest_main_archive_ignores_checkout_and_pins_submodule (test_build_source.SourceRevisionTest) ... ok\ntest_profiles_and_address_encoding (test_config.ConfigTest) ... ok\ntest_qemu_rejects_invalid_configuration (test_config.ConfigTest) ... ok\ntest_reject_contradictory_or_legacy_fields (test_config.ConfigTest) ... ok\ntest_patch_roundtrip_and_incremental_history_preserve_original_checkout (test_export_simulator_patch.SimulatorExportTest) ... ok\ntest_all_routes_preserve_each_byte_and_select_correct_die (test_layout.LayoutTest) ... ok\ntest_independent_card_ep_windows_and_entry_budget (test_layout.LayoutTest) ... ok\ntest_invalid_plans_rejected_before_launch (test_layout.LayoutTest) ... ok\ntest_rejects_bad_packet_count_alias_size_and_truncation_without_leaks (test_memory_export.ExportTest) ... ok\ntest_rejects_unsealed_and_readonly_fds (test_memory_export.ExportTest) ... ok\ntest_transfers_live_shared_backing_and_closes_copies (test_memory_export.ExportTest) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 1.097s\n\nOK\n"
+}

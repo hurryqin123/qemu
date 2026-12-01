@@ -1,0 +1,6 @@
+{
+  "passed": true,
+  "checks": {
+    "all_16_main_adapter_outputs_byte_identical": true
+  }
+}

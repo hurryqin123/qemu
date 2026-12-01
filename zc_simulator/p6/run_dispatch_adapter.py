@@ -78,6 +78,9 @@ def main():
                     return build / 'p6-pcie-spike-baseline.cc'
                 if name == 'riscv/mmu.cc' and (build / 'p6-mailbox-adapter.json').exists():
                     return build / 'p6-mailbox-mmu-baseline.cc'
+                hardware = build / ('p6-hardware-baseline-' + name.replace('/', '_'))
+                if hardware.exists():
+                    return hardware
                 return source / name
             check('fresh_install_matches_incremental_build', all(
                 digest(installed_input(name)) == expected for name, expected in

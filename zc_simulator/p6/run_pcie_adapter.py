@@ -64,8 +64,11 @@ def main():
             spike.write_bytes(initial)
             apply_pcie(scratch)
             installed = json.loads((scratch / 'p6-pcie-adapter.json').read_text())
+            def installed_input(name):
+                hardware = build / ('p6-hardware-baseline-' + name.replace('/', '_'))
+                return hardware if hardware.exists() else source / name
             check('fresh_install_matches_actual_build', all(
-                sha(source / name) == expected for name, expected in installed['installed_sha256'].items()))
+                sha(installed_input(name)) == expected for name, expected in installed['installed_sha256'].items()))
             apply_pcie(scratch)
             check('reapply_is_reproducible', json.loads((scratch / 'p6-pcie-adapter.json').read_text()) == installed)
             header = dest / 'spike_main/spike_pcie_proxy.h'

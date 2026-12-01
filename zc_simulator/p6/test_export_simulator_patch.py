@@ -50,7 +50,9 @@ class SimulatorExportTest(unittest.TestCase):
             def update_source(text):
                 (source / name).write_text(text)
                 (work / 'p6-hardware-adapter.json').write_text(json.dumps(
-                    {'installed_sha256': {name: exporter.digest(source / name)}}))
+                    {'installed_sha256': {
+                        name: exporter.digest(source / name),
+                        'spike_main/spike_shared_memory.h': exporter.digest(header)}}))
                 (work / 'build-result.json').write_text(json.dumps(
                     {'build_exit_code': 0, 'files': {
                         'source/riscv-isa-sim/' + name: exporter.digest(source / name)}}))
@@ -61,6 +63,8 @@ class SimulatorExportTest(unittest.TestCase):
                 first = exporter.export(work, output, 'p6/integration')
                 self.assertEqual(git(repo, 'rev-parse', first['commit'] + '^'), base)
                 self.assertEqual(exporter.export(work, output, 'p6/integration'), first)
+                # A final formatting layer may supersede the shared-DDR header.
+                header.write_text('formatted shared header\n')
                 update_source('second P6 integration\n')
                 with self.assertRaisesRegex(ValueError, 'different content'):
                     exporter.export(work, output, 'p6/integration')

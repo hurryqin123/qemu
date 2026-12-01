@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "launch": "desktop",
+  "cards": 2,
+  "dies": 8,
+  "p5_device_abi_compatible": false,
+  "checks": {
+    "access_trace_option_forwarded": true,
+    "access_trace_output_matches_option": true,
+    "selected_topology": true,
+    "real_ubuntu_kernel": true,
+    "xrdp_active": true,
+    "download_CP_IRQ_and_new_BIN": true,
+    "all_EP_dma": true,
+    "reload1_acknowledged": true,
+    "reload1_actually_executed_both_EP": true,
+    "reload1_both_EP_MSIX_restored": true,
+    "reload2_acknowledged": true,
+    "reload2_actually_executed_both_EP": true,
+    "reload2_both_EP_MSIX_restored": true,
+    "target_both_EP_card_epoch_advanced": true,
+    "other_cards_epochs_preserved": true,
+    "other_cards_memory_preserved": true,
+    "card0_model_restart_count": true,
+    "card1_model_restart_count": true,
+    "invalid_BIN_rejected_without_commit": true,
+    "invalid_reload_kept_epochs": true,
+    "active_Host_client_rejected_without_reset": true,
+    "busy_reload_kept_epochs": true,
+    "no_kernel_panic_or_BUG": true
+  },
+  "copies": 48
+}

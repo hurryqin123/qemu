@@ -12,6 +12,8 @@ P6 逐笔访问追踪可在桌面或终端 B 加 `--access-trace`，默认关闭
 
 当前 P6 默认 Spike 基于 simulator `liard_qemu_pcie` 的固定提交 `fa4b36d1235b589d01e2cc08c090bb09c0b88a9c`（已包含 main 合并），源码与二进制位于 `build/liard-fa4b36d1`；默认路径集中在 `model_paths.py`，客户启动命令不变。原 main 构建保留为历史版本。合入软件分支的方法、构建与本轮回归见[第十八批 liard 基线对齐](第十八批liard基线对齐验证.md)。
 
+liard 集成分支现已按 simulator 的 `.clang-format` 使用 `clang-format-14 -i` 格式化；完整 P6 构建会自动格式化最终 16 个适配输出。构建主机需安装 `clang-format-14`，格式、分支及回归检查见[第十九批记录](第十九批Spike格式化验证.md)。
+
 详细设计见 [单卡双EP多die开发方案](单卡双EP多die开发方案.md)，硬件拓扑依据为 [单卡die级互联.pdf](../单卡die级互联.pdf) 第 3 页（四 die）和第 2 页（八 die）。
 
 2026-11-26 确认的地址路由：CPU/DMA 发出 SYS_PA；卡内 D2D 使用 sysid=0、目的 chip/die、GA=1。卡外访问使用 sysid=1、GA=1、发起核所属 chip，出口固定为本 chip 的 die0，经该出口 outbound ATU 转成 PCIe 总线地址；不同远端目标窗口由软件切分。对端 inbound ATU 直接输出目的 SYS_PA 后继续在卡内访问目的 die，不生成图中的 PCIe 64 位封装。该规则已实现为显式开启的 P6 多卡实验路径，详见[第七批记录](第七批多卡SYS_PA与PCIe-CP验证.md)。

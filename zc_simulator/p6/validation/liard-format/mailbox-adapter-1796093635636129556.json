@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "checks": {
+    "dispatch_initial_edits_rejected_before_MMU_write": true,
+    "dispatch_fresh_install_matches_actual_build": true,
+    "dispatch_reapply_is_reproducible": true,
+    "dispatch_reapply_edits_preserved_riscv/devices.h": true,
+    "dispatch_reapply_edits_preserved_riscv/mbox.cc": true,
+    "dispatch_reapply_edits_preserved_riscv/mmu.cc": true,
+    "dispatch_reapply_edits_preserved_riscv/spike_mailbox_mmio.h": true,
+    "dispatch_earlier_adapter_cannot_overwrite_layer_apply_dispatch_adapter": true,
+    "pcie_initial_edits_rejected_before_MMU_write": true,
+    "pcie_fresh_install_matches_actual_build": true,
+    "pcie_reapply_is_reproducible": true,
+    "pcie_reapply_edits_preserved_riscv/devices.h": true,
+    "pcie_reapply_edits_preserved_riscv/mbox.cc": true,
+    "pcie_reapply_edits_preserved_riscv/mmu.cc": true,
+    "pcie_reapply_edits_preserved_riscv/spike_mailbox_mmio.h": true,
+    "pcie_earlier_adapter_cannot_overwrite_layer_apply_dispatch_adapter": true,
+    "pcie_earlier_adapter_cannot_overwrite_layer_apply_pcie_adapter": true,
+    "legacy_actual_mailbox_IRQ_baseline": true,
+    "legacy_actual_mailbox_IRQ_p6_no_flag": true
+  },
+  "spike_sha256": "5570c6d23174d77b51929ff79a3c4bd0a003ff82c451cff71e61dafe40b34bee",
+  "legacy_elf_sha256": "aea2e7ad2c9669340855b3e12d4fe534c4ac87455a4c01a934cf855dd4b11e9d",
+  "baseline_spike_sha256": "f361726576939b9e46c04ad53ce17cec2f717d96bf23b143682dcb5bbf0ce2b0",
+  "p6_no_flag_spike_sha256": "5570c6d23174d77b51929ff79a3c4bd0a003ff82c451cff71e61dafe40b34bee"
+}

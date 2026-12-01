@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import tarfile
 
+from format_spike import format_files
+
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 
@@ -138,29 +140,44 @@ def apply(work):
     for name in ('p6-dispatch-adapter.json', 'p6-pcie-adapter.json',
                  'p6-mailbox-adapter.json', 'p6-legacy-completion-adapter.json'):
         expected.update(json.loads((work / name).read_text())['installed_sha256'])
+    # On liard the final hardware layer also owns the formatted output of every
+    # earlier adapter. Keep their unformatted inputs for reproducible reapply.
+    native = 'ZC_P1_MAILBOX_FD' in (source / 'riscv/mbox.cc').read_text()
+    names = ['riscv/devices.h', 'riscv/mbox.cc', 'riscv/mmu.cc',
+             'riscv/sim.cc', 'riscv/spike_mailbox_mmio.h']
+    if native:
+        expected['spike_main/spike_shared_memory.h'] = json.loads(
+            (work / 'p6-adapter.json').read_text())['header_sha256']
+        names = list(dict.fromkeys([*names, *expected]))
     if previous:
         expected.update(previous['installed_sha256'])
     for name, value in expected.items():
         if digest((source / name).read_bytes()) != value:
             raise ValueError('refusing to overwrite local edits: ' + name)
-    names = ('riscv/devices.h', 'riscv/mbox.cc', 'riscv/mmu.cc',
-             'riscv/sim.cc', 'riscv/spike_mailbox_mmio.h')
     baseline = {}
     for name in names:
         path = work / ('p6-hardware-baseline-' + name.replace('/', '_'))
-        baseline[name] = path.read_text() if previous else (source / name).read_text()
-        if previous and digest(baseline[name].encode()) != previous['baseline_sha256'][name]:
+        saved = previous and name in previous['baseline_sha256']
+        baseline[name] = path.read_text() if saved else (source / name).read_text()
+        if saved and digest(baseline[name].encode()) != previous['baseline_sha256'][name]:
             raise ValueError('hardware baseline modified: ' + name)
     with tarfile.open(work / 'simulator.tar') as archive:
         if baseline['riscv/sim.cc'] != archive.extractfile('riscv-isa-sim/riscv/sim.cc').read().decode():
             raise ValueError('unexpected sim.cc baseline')
     files = generate(baseline)
+    formatting = {}
+    if native:
+        with tarfile.open(work / 'simulator.tar') as archive:
+            config = archive.extractfile('.clang-format').read()
+        files, version = format_files(files, config)
+        formatting = dict(clang_format_version=version,
+                          clang_format_config_sha256=digest(config))
     for name in files:
         target = source / name
         if not previous and name not in baseline and target.exists() and target.read_text() != files[name]:
             raise ValueError('new helper already exists: ' + name)
-    if not previous:
-        for name, value in baseline.items():
+    for name, value in baseline.items():
+        if not previous or name not in previous['baseline_sha256']:
             (work / ('p6-hardware-baseline-' + name.replace('/', '_'))).write_text(value)
     for name, value in files.items():
         (source / name).write_text(value)
@@ -168,7 +185,9 @@ def apply(work):
         base_source=meta['simulator'],
         baseline_sha256={n:digest(v.encode()) for n,v in baseline.items()},
         installed_sha256={n:digest(v.encode()) for n,v in files.items()},
-        installer_sha256=digest(Path(__file__).read_bytes())), indent=2) + '\n')
+        installer_sha256=digest(Path(__file__).read_bytes()),
+        formatter_sha256=digest((HERE / 'format_spike.py').read_bytes()),
+        **formatting), indent=2) + '\n')
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__)

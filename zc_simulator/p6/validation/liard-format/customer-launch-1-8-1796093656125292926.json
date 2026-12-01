@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "cards": 1,
+  "dies": 8,
+  "checks": {
+    "card0_one_actual_model": true,
+    "card0_customer_images_complete": true,
+    "card0_all_worker_completions": true,
+    "Linux_all_EP_enumerated": true,
+    "guest_driver_nodes": true,
+    "guest_ready_without_demo": true,
+    "demo_application_not_built_or_embedded": true,
+    "access_trace_option_forwarded": true,
+    "access_trace_output_matches_option": true,
+    "task_queue_off": true,
+    "firmware_pcie_on": true,
+    "no_test_ATU_preinstalled": true,
+    "QEMU_clean_exit": true,
+    "terminal_A_keeps_backend_ownership": true,
+    "no_panic": true,
+    "card0_new_QEMU_epoch1_accepted": true,
+    "card0_old_writer_reaped_before_restart": true,
+    "restarted_QEMU_clean_exit": true
+  },
+  "p5_device_abi_compatible": false
+}

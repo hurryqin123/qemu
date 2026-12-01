@@ -24,7 +24,7 @@ Git 保存 simulator 固定提交信息、P6 适配脚本及新增 C/C++ 辅助�
 
 当前开发改为 `liard_qemu_pcie@fa4b36d1` 基线，按 [第十八批记录](第十八批liard基线对齐验证.md) 在 `zc_simulator/p6/build/liard-fa4b36d1` 重建。simulator 提交和 smart_model gitlink 均固定，不自动跟随外部分支变化。原 `p6-main-42ad3662-v1` 标签仍指向此前 main 基线版本。
 
-simulator 原仓已有本地集成分支 `p6/qemu-liard-fa4b36d1`，父提交是 liard 基线；可通过 Git merge 合入软件工作分支。QEMU 保存对应 [Git 补丁](patches/0001-p6-liard.patch) 和 `export_simulator_patch.py`，支持后续在集成分支追加提交；没有推送 simulator 远端。原仓当前检出分支及工作区未改动。
+simulator 原仓已有本地集成分支 `p6/qemu-liard-fa4b36d1`，基于 liard 基线追加提交；可通过 Git merge 合入软件工作分支。QEMU 保存对应 [Git 补丁](patches/0001-p6-liard.patch) 和 `export_simulator_patch.py`，支持后续在集成分支追加提交；没有推送 simulator 远端。原仓当前检出分支及工作区未改动。集成分支后续增加了 clang-format 格式整理提交，原提交不重写；最新补丁包含完整提交序列，详见[第十九批记录](第十九批Spike格式化验证.md)。
 
 查看版本及后续开发：
 

@@ -29,13 +29,12 @@ def export(work, output, branch, update_branch=False):
     simulator = Path(meta['simulator']['source'])
     base = meta['simulator']['commit']
     source = work / 'source'
-    installed = {}
+    installed = {'spike_main/spike_shared_memory.h': json.loads(
+        (work / 'p6-adapter.json').read_text())['header_sha256']}
     for layer in ('dispatch', 'pcie', 'mailbox', 'legacy-completion', 'hardware'):
         name = ('p6-legacy-completion-adapter.json' if layer == 'legacy-completion'
                 else 'p6-' + layer + '-adapter.json')
         installed.update(json.loads((work / name).read_text())['installed_sha256'])
-    installed['spike_main/spike_shared_memory.h'] = json.loads(
-        (work / 'p6-adapter.json').read_text())['header_sha256']
     files = ['riscv-isa-sim/' + name for name in sorted(installed)]
     for name, expected in installed.items():
         if digest(source / 'riscv-isa-sim' / name) != expected:
